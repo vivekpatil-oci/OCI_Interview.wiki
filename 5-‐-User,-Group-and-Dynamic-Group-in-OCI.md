@@ -1,4 +1,4 @@
-# Lab 2 — User, Group and Dynamic Group in OCI
+# Lab  — User, Group and Dynamic Group in OCI
 
 ## 1. Objective
 
