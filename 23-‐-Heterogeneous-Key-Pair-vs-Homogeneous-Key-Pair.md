@@ -98,7 +98,7 @@ Both keys are from the **same algorithm family.**
 
 **Common Usage:** Most encryption systems
 
-**Example **– HTTPS SSL Certificates
+**Example**– HTTPS SSL Certificates
 
 **RSA public/private pair:**
 
@@ -108,7 +108,7 @@ Both keys are from the **same algorithm family.**
 •	Widely used in web security 
 ```
 
-**Example **– OCI Vault Symmetric Encryption
+**Example**– OCI Vault Symmetric Encryption
 
 **In OCI Vault:**
 
