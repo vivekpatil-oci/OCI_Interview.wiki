@@ -598,6 +598,8 @@ Dev, Test, UAT and Prod. Each environment would call the same module but provide
 ## Interview-Ready Explanation
 
 “In our environment, when we have similar infrastructure requirements across Dev, Test, UAT and Prod, we use a modular Terraform approach. We maintain the common Compute configuration in a reusable module and keep environment-specific configurations separately. Each environment calls the same module and passes values such as display name, OCPUs, memory and other required parameters.
+
 Before deployment, I run terraform init and then terraform plan to review the expected changes. Once the plan is validated, I run terraform apply and verify the resource in OCI. I also use terraform state list to verify which resources are managed by the current Terraform state.
+
 From a troubleshooting perspective, if one environment fails while another works, I first compare the environment-specific inputs, permissions and resource configuration instead of immediately changing the common module. If a module change affects multiple environments, I review each environment's plan before applying the change, especially for production.”
 
