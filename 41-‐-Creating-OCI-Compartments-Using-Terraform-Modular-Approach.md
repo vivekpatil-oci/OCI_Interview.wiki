@@ -620,6 +620,8 @@ I would review the apply error and identify whether it is related to IAM authori
 ## Interview-Ready Explanation
 
 In our OCI environment, when we need to create multiple application or environment-specific compartments, I use a reusable Terraform module. The common compartment resource configuration is maintained inside the module, and the environment configuration passes values such as the parent compartment OCID, compartment name, description and delete option.
+
 For provisioning, I first run terraform init, then terraform plan to verify the parent compartment and expected configuration, and after validation I run terraform apply. Once the compartment is created, I verify it from the OCI Console and use terraform state list to confirm that Terraform is managing the resource.
+
 From a troubleshooting perspective, if compartment creation fails, I first check the exact OCI error. For authorization issues I check IAM policies and the execution identity. For hierarchy-related issues I verify the parent compartment OCID. If a compartment already exists, I check whether it is already managed by Terraform before making any changes. For child compartments, I reuse the same module and only change the required input values.
 
