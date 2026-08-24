@@ -771,7 +771,10 @@ I review the Terraform plan carefully, especially the resource addresses generat
 
 
 In our environment, when we need to provision multiple Compute Instances with different configurations, I use an Advanced Modular Terraform approach. I maintain the common Compute configuration in a reusable module and keep the environment-specific values in the root configuration.
+
 I use for_each with a map variable so that each map entry represents one Compute Instance. The instance-specific values such as display name, OCPUs and memory are stored in terraform.tfvars, and the module receives those values through each.value.
+
 Because we are using for_each, the provider configuration is kept in the root module and removed from the reusable module. Otherwise Terraform treats the child module as a legacy module and does not allow meta-arguments such as for_each.
+
 Before provisioning, I run terraform init, review the output of terraform plan, and then run terraform apply. If there is a failure, I identify the specific module instance or configuration responsible, check the input values and OCI error, correct the root cause and review the plan again before applying.
 
