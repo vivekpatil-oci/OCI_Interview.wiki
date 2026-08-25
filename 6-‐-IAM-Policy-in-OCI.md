@@ -618,7 +618,7 @@ Policies, group membership, resource type, and policy scope.
 
 **A user has the correct group membership but still cannot access the resource. What would you check?**
 
-I would verify the **IAM Policy**, the policy statement, **verb, resource type, compartment/tenancy scope, **any **where conditions**, and whether 
+I would verify the **IAM Policy**, the policy statement, **verb, resource type, compartment/tenancy scope,** any **where conditions**, and whether 
 the user is actually a member of the intended group.
 
 
