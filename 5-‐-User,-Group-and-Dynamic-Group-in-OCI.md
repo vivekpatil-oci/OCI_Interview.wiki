@@ -496,7 +496,8 @@ It provides centralized, scalable and easier-to-manage access control.
 
 ### Scenario 1
 
- **You have 10 network administrators who need the same OCI permissions. What would you do?**
+**You have 10 network administrators who need the same OCI permissions. What would you do?**
+
 I would create a Network-Admins Group, add the required users to it, and create an appropriate IAM Policy for that group.
 
 ### Scenario 2
@@ -509,6 +510,7 @@ I would use a Dynamic Group with Instance Principal and create an IAM Policy tha
 ### Scenario 3
 
 **What happens if a Compute Instance no longer matches the Dynamic Group's matching rule?**
+
 The instance will no longer satisfy the Dynamic Group membership criteria, so the permissions granted to that Dynamic Group would no longer apply 
 to that instance through that membership.
 
