@@ -1,280 +1,247 @@
-# 1. TCP vs UDP
+# Basic Networking Concepts
 
-## **TCP — Transmission Control Protocol**
+## 1. TCP vs UDP
 
-**TCP (Transmission Control Protocol)** is a **connection-oriented** protocol designed for **reliable and ordered delivery of data.**
-Before transmitting application data, TCP establishes a connection between the sender and receiver using a **Three-Way Handshake.**
+### TCP – Transmission Control Protocol
 
-### **How TCP Works**
+TCP is a connection-oriented transport protocol designed for reliable and ordered delivery of data.
 
-The TCP connection is established using:
+Before transmitting application data, TCP establishes a connection using a **Three-Way Handshake:**
 
-**SYN → SYN-ACK → ACK**
+```
+SYN → SYN-ACK → ACK
+```
 
-After the connection is established:
 
-•	TCP assigns **sequence numbers** to data.
+**TCP provides:**
 
-•	It uses **acknowledgements (ACKs)** to confirm received data.
+•	Reliable delivery
 
-•	If data is lost, TCP can **retransmit** it.
+•	Ordered data delivery
 
-•	Data is delivered to the application in the **correct order.**
+•	Acknowledgements
 
-•	TCP provides mechanisms for **flow control and congestion control.**
+•	Retransmission of lost data
 
-### **Where TCP is commonly used**
+•	Flow control
 
-TCP is used when **reliable data delivery** is important.
+•	Congestion control
+
+**Common TCP Examples**
+
+•	HTTP
+
+•	HTTPS
+
+•	SSH
+
+•	FTP
+
+•	SMTP
+
+•	Database connections
+
+
+
+### UDP – User Datagram Protocol
+
+UDP is a **connectionless transport protocol** designed for lower overhead and faster communication.
+
+**UDP does not establish a TCP-style connection and does not guarantee:**
+
+•	Delivery
+
+•	Ordering
+
+•	Retransmission
+
+**Common UDP Examples**
+
+•	DNS
+
+•	DHCP
+
+•	Streaming
+
+•	VoIP
+
+•	Online gaming
+
+**TCP vs UDP**
+
+
+
+
+
+Feature | TCP | UDP
+
+-- | -- | --
+Connection | Connection-oriented | Connectionless
+Handshake | Three-Way   Handshake | No TCP   handshake
+Reliability | Reliable   delivery | Best-effort   delivery
+Ordering | Ordered   delivery | No guarantee
+Retransmission | Supported | Not provided   at transport level
+Overhead | Higher | Lower
+Common Use | HTTPS, SSH,   FTP | DNS, VoIP,   Streaming
+
+
+**Q. What is the difference between TCP and UDP?**
+
+**Answer:**
+
+TCP is a connection-oriented and reliable transport protocol that provides ordered delivery and retransmission of lost data.
+
+UDP is connectionless and has lower overhead, so it is preferred for applications where lower latency and faster communication are more important 
+than guaranteed delivery.
+
+
+
+## 2. Trust and Untrust Network
+
+**Trust Network**
+
+A **Trust Network** generally refers to an internal and protected network where resources have controlled access.
 
 Examples:
 
-•	**HTTP / HTTPS**
+•	Application servers
 
-•	**SSH**
+•	Database servers
 
-•	**FTP**
+•	Internal systems
 
-•	**SMTP**
+•	Internal server-to-server communication
 
-•	**IMAP**
+In OCI, this type of architecture can commonly use:
 
-•	Database connections such as **Oracle SQLNet**
+•	Private Subnets
 
-## UDP — User Datagram Protocol
+•	Security Lists
 
-**UDP (User Datagram Protocol)** is a **connectionless** protocol designed for **speed and low overhead.**
+•	NSGs
 
-UDP does not establish a connection using a three-way handshake and does not provide TCP-style guarantees for delivery, ordering, or retransmission.
+•	Private routing
 
-### How UDP Works
+•	Required gateways
 
-•	Data is sent without establishing a connection first.
+**Untrust Network**
 
-•	UDP has a **smaller header** than TCP.
+An **Untrust Network** generally refers to an external or less-trusted network such as the public internet.
 
-•	It does not provide **guaranteed delivery.**
+**Examples:**
 
-•	It does not guarantee that packets will arrive **in order.**
+•	Internet-facing applications
 
-•	It does not retransmit lost packets at the transport-protocol level.
+•	Public web servers
 
-•	Because of its lower overhead, it is suitable for applications where **speed and low latency** are important.
+•	External users
 
-### Where UDP is commonly used
+**In OCI, public-facing resources can use:**
 
-Examples:
+•	Public Subnets
 
-•	**DNS*
+•	Internet Gateway
 
-•	**DHCP**
+•	Security Lists / NSGs
 
-•	**Streaming**
+•	Firewall where required
+**Trust vs Untrust**
 
-•	**VoIP**
-
-•	**Online gaming**
-
-
-
-### TCP vs UDP — Key Difference
-
-**Feature** | **TCP** | **UDP**
+Feature | Trust   Network | Untrust   Network
 -- | -- | --
-**Connection** | Connection-oriented | Connectionless
-**Handshake** | Uses   Three-Way Handshake | No Three-Way   Handshake
-**Reliability** | Reliable   delivery mechanisms | Best-effort   delivery
-**Ordering** | Maintains   ordered delivery | Does not   guarantee ordering
-**Retransmission** | Supports   retransmission | No TCP-style   retransmission
-**Speed   / Overhead** | Higher   overhead | Lower   overhead
-**Use   Case** | Web, SSH,   file transfer, email | DNS,   streaming, VoIP, gaming
+Purpose | Internal/protected   resources | External/less-trusted   resources
+Typical Use | App/DB/internal   systems | Internet-facing   systems
+Exposure | Lower   external exposure | Higher   external exposure
+Security | Restricted   access | Stronger   external controls
 
-**Question: What is the difference between TCP and UDP?**
 
-**TCP is a connection-oriented and reliable transport protocol that provides ordered delivery and retransmission of lost data. UDP is connectionless and has lower overhead, so it is preferred for applications where speed and low latency are more important than guaranteed delivery.**
+**Q. What are Trust and Untrust Networks?**
 
-# 2. Trust and Untrust Network
+**Answer:**
 
-## Trust Network
+A trusted network is generally an internal and protected network containing resources such as application or database servers.
 
-A **Trust Network** refers to an internal network or security zone where resources are considered **trusted** and are protected from direct 
-exposure to untrusted external networks.
+An untrusted network represents an external or less-trusted network such as the public internet.
 
-Examples include:
+Trust and Untrust are **network security concepts**, not separate OCI services.
 
-•	**Application servers**
 
-•	**Database servers**
+## 3. Firewall
 
-•	**Internal management systems**
+A **Firewall** is a security control that allows or denies network traffic based on defined rules.
 
-•	**Internal server-to-server communication**
+Firewall rules can consider:
 
-### Characteristics
+•	Source
 
-A trusted network commonly:
+•	Destination
 
-•	Uses **private IP addresses.**
+•	Protocol
 
-•	Is not directly exposed to the public internet.
+•	Port
 
-•	Has **restricted network access.**
+•	Security policy
 
-•	Uses security controls to allow only required communication.
+The main purpose is to prevent unauthorized network access while allowing required communication.
 
-### OCI Implementation
+**Q. What is a Firewall?**
 
-In OCI, a trusted/internal network can commonly be implemented using:
+**Answer:**
 
-•	**Private Subnets**
+A firewall is a security control that allows or denies network traffic based on defined security rules such as source, destination, protocol and 
+port.
 
-•	**Security Lists**
+## 4. Security List
 
-•	**Network Security Groups (NSGs)**
-
-•	**Private routing**
-
-•	Appropriate gateways for required connectivity
-
-**Example**
-
-A database server can be placed in a **private subnet** and allowed to communicate only with the required application servers.
-
-
-
-## Untrust Network
-
-An **Untrust Network** refers to a network or security zone that is exposed to or connected with **external or less-trusted networks**, such as 
-the public internet.
-
-Examples include:
-
-•	**Internet-facing web servers**
-
-•	**Public applications**
-
-•	**Public Load Balancers**
-
-### Characteristics
-
-An untrusted/external network generally:
-
-•	May have **public IP connectivity.**
-
-•	Can receive traffic from external users.
-
-•	Has a **higher security exposure.**
-
-•	Requires appropriate **security controls.**
-
-### OCI Implementation
-
-Depending on the architecture, public-facing resources can use:
-
-•	**Public Subnets**
-
-•	**Internet Gateway**
-
-•	**Security Lists / NSGs**
-
-•	**OCI Network Firewall**, where advanced inspection is required
-
-
-
-## Trust vs Untrust
-
-
-
-
-**Feature** | **Trust   Network** | **Untrust   Network**
--- | -- | --
-**Purpose** | Internal/protected   resources | External/internet-facing   resources
-**Typical   IP** | Private IP | May use   public connectivity
-**Exposure** | Lower   external exposure | Higher   external exposure
-**Examples** | App servers,   DB servers | Public web   applications
-**Security** | Restricted   internal access | Stronger   external security controls
-
-**A trusted network is generally an internal and protected network containing resources such as application or database servers. An untrusted network represents an external or internet-facing security zone where traffic comes from less-trusted sources. In OCI, these concepts can be implemented using private or public subnets along with routing and security controls.**
-
-# 3. Firewall
-
-A **Firewall** is a security control that **allows or denies network traffic based on defined rules.**
-
-A firewall can inspect traffic based on parameters such as:
-
-•	**Source**
-
-•	**Destination**
-
-•	**Protocol**
-
-•	**Port**
-
-•	**Security policy**
-
-The main purpose is to prevent **unauthorized network access** while allowing legitimate communication.
-
-
-
-## Security List
-
-An OCI **Security List** is a set of** ingress and egress security rules associated with a subnet.**
-
-It controls traffic for VNICs in the subnet that use that Security List.
+An OCI Security List is a collection of **ingress and egress security rules associated with a subnet.**
 
 **Ingress Rules**
 
-**Ingress** rules control **incoming traffic.**
+Ingress rules control incoming traffic.
 
-Example:
+**Example:**
 
-Allow TCP port **443** from a specific source.
+Allow TCP port 443 from a specific source.
 
 **Egress Rules**
 
-**Egress** rules control **outgoing traffic.**
+Egress rules control outgoing traffic.
 
-Example:
+**Example:**
 
-Allow TCP traffic to a required destination.
+Allow required traffic to a destination.
 
+**Stateful Rules**
 
-
-### Stateful and Stateless Rules
-
-OCI security rules can be **stateful or stateless.**
-
-**Stateful**
-
-With a **stateful rule**, when a connection is allowed in one direction, the corresponding return traffic is automatically allowed by the 
+With a stateful rule, when a connection is allowed in one direction, the corresponding return traffic is automatically allowed based on the 
 connection state.
 
-Example:
+**Stateless Rules**
 
-If inbound TCP traffic is allowed to a server on port **443**, the corresponding response traffic does not require a separate reverse rule solely 
-for the return traffic.
+With a stateless rule, connection state is not tracked, so the required traffic in each direction must be explicitly permitted.
 
-**Stateless**
+**Stateful vs Stateless**
 
-With a **stateless rule**, the return traffic must be explicitly allowed by the appropriate rule.
-
-**Difference**
-
-
-
-
-
-**Feature** | **Stateful** | **Stateless**
+Feature | Stateful | Stateless
 -- | -- | --
-**Connection   tracking** | Yes | No
-**Return   traffic** | Automatically   allowed based on connection state | Must be   explicitly permitted
-**Configuration** | Simpler | Requires more   explicit rules
+Connection   tracking | Yes | No
+Return   traffic | Automatically   handled based on state | Must be   explicitly allowed
+Configuration | Simpler | More explicit
 
-## Network Security Group — NSG
 
-A **Network Security Group (NSG)** provides security rules that can be applied to specific **VNICs.**
+**Q. What is a Security List?**
 
-This allows security rules to be associated with selected resources instead of applying the same security rule set to every resource in a subnet.
+**Answer:**
+
+A Security List is a set of ingress and egress security rules associated with a subnet. It controls network traffic for resources in that subnet.
+
+
+
+## 5. Network Security Group – NSG
+
+A **Network Security Group (NSG)** provides security rules that can be applied to specific VNICs.
+
+NSGs allow us to apply security controls more selectively to resources instead of applying the same security rules to an entire subnet.
 
 **Example**
 
@@ -286,190 +253,185 @@ Suppose we have:
 
 •	Database servers
 
-We can create separate NSGs for different security requirements and associate them with the appropriate VNICs.
+We can use different NSGs based on the security requirements of these resources.
 
-**Key Point**
+**Key Difference**
 
-**Security List →** Subnet-level association
+**Security List →** Subnet-level
 
-**NSG →** VNIC-level association
+**NSG →** VNIC-level
 
-This makes NSGs useful when we need **more granular security control.**
+**Q. What is an NSG?**
 
+**Answer:**
 
+An NSG provides security rules that can be applied to specific VNICs. It provides more granular security control compared with subnet-level 
+Security Lists.
 
-## OCI Network Firewall
 
-**OCI Network Firewall** is a managed, advanced network security service designed for deeper traffic inspection and enterprise security 
-requirements.
 
-It can provide capabilities such as:
+## 6. Security List vs NSG
 
-•	**Traffic inspection**
 
-•	**URL filtering**
+Feature | Security   List | NSG
+-- | -- | --
+Association | Subnet | VNIC
+Scope | Subnet-level | Resource/VNIC-level
+Granularity | Broader | More granular
+Typical Use | Common subnet   rules | Resource-specific   rules
 
-•	**Intrusion Prevention**
 
-•	**Advanced security policies**
 
-•	**SSL/TLS inspection capabilities**, depending on the configured use case and policy
+**Q. What is the difference between Security List and NSG?**
 
+**Answer:**
 
+Security Lists are associated with subnets, while NSGs can be associated with specific VNICs.
 
-**Question: Which firewall are you using in OCI?**
+Therefore, NSGs provide more granular control over individual resources.
 
-**At the VCN level, we use Security Lists and NSGs for network access control. For advanced traffic inspection and enterprise firewall 
-requirements, OCI Network Firewall can be used.**
 
 
+## 7. Route
 
-# 4. Route
+A **Route** defines where network traffic should be sent to reach a particular destination.
 
-A **Route** defines where network traffic should be sent to reach a particular **destination network.**
+A route rule generally contains:
 
-A route generally contains:
+•	Destination CIDR
 
-•	**Destination CIDR**
+•	Target type
 
-•	**Target type**
+•	Target
 
-•	**Target**
+**Example**
 
-Example:
+```
+Destination: 0.0.0.0/0
 
-**Destination:** 0.0.0.0/0
+Target: Internet Gateway
+```
 
-**Target:** Internet Gateway
+This means traffic matching the default destination can be sent toward the Internet Gateway.
 
-This means traffic destined for networks outside the VCN's local routes can be sent toward the **Internet Gateway**, subject to the other required 
-networking and security configuration.
+**Q. What is a Route?**
 
+**Answer:**
 
+A route defines the destination network and the target or next hop through which traffic should be forwarded.
 
-## Route Table
 
-A **Route Table** is a collection of **route rules** that determines how traffic is forwarded from resources associated with that route table.
 
-**A route rule generally contains:**
+## 8. Route Table
 
+A **Route Table** is a collection of route rules that determines how traffic is forwarded from resources associated with that route table.
 
+Common route targets include:
 
+•	Internet Gateway
 
-**Component** | **Meaning**
--- | --
-**Destination   CIDR** | Network   destination
-**Target   Type** | Type of next   hop
-**Target** | Specific   gateway or routing target
+•	NAT Gateway
 
-**Examples of Route Targets**
+•	Service Gateway
 
-Depending on the architecture, a route table can contain routes to:
+•	DRG
 
-•	**Internet Gateway**
+•	LPG
 
-•	**NAT Gateway**
+**Examples**
 
+**Public subnet:**
 
+0.0.0.0/0 → Internet Gateway
 
-•	**Service Gateway**
+**Private subnet:**
 
-•	**DRG**
+0.0.0.0/0 → NAT Gateway
 
-•	**LPG**
+**Private subnet accessing supported OCI services:**
 
-
-
-**Default Route Table**
-
-When a VCN is created, OCI provides a **default route table** for the VCN.
-
-Additional route tables can be created when different subnets require different routing behavior.
-
-For example:
-
-•	Public subnet → Route through **Internet Gateway**
-
-•	Private application subnet → Route through **NAT Gateway**
-
-•	Private subnet accessing OCI services → Route through **Service Gateway**
-
-
-
-### Public Route Table
-
-A public subnet commonly uses a route table containing:
-
-**Destination**: 0.0.0.0/0
-
-**Target**: Internet Gateway
-
-
-This provides a route toward the internet.
-
-For a resource to actually have public internet connectivity, routing alone is not sufficient; the required **public IP and security rules** must 
-also be in place.
-
-### Private Route Table
-
-A private subnet that requires outbound internet connectivity commonly uses:
-
-**Destination:** 0.0.0.0/0
-
-**Target**: NAT Gateway
-
-This allows private resources to initiate outbound internet connections without requiring a public IP on the resource.
-
+Required service route → Service Gateway
 
 **Important Interview Concept**
 
-A **Route Table does not itself provide security.**
+A Route Table determines **where traffic should go.**
 
-It decides **where traffic should go.**
+It does not decide whether the traffic is allowed.
 
-Security Lists, NSGs and firewall policies decide **whether the traffic is allowed.**
+Security Lists, NSGs and firewall policies control whether traffic is permitted.
 
-So:
+**Q. What is a Route Table?**
 
-**Routing answers "Where should the traffic go?"**
+**Answer:**
 
-**Security controls answer "Is this traffic allowed?"**
-
-This distinction is very important in OCI networking.
+A Route Table is a collection of route rules that determines how traffic from associated resources or subnets is forwarded toward its destination.
 
 
 
-# 5. Gateways
+## 9. Route vs Route Table
 
-A **Gateway** provides a connectivity path between the VCN and another network or service.
+Feature | Route | Route   Table
+-- | -- | --
+Meaning | Individual   routing rule | Collection of   route rules
+Contains | Destination   and target | Multiple   route rules
+Purpose | Defines one   forwarding path | Controls   routing for associated resources
 
-Different OCI gateways serve different purposes.
 
-The main gateways covered here are:
+**Q. What is the difference between a Route and a Route Table?**
 
-1.	**Internet Gateway**
+**Answer:**
 
-2.	**NAT Gateway**
-
-3.	**Service Gateway**
-
-4.	**Dynamic Routing Gateway (DRG)**
-
-5.	**Local Peering Gateway (LPG)**
+A route is an individual forwarding rule, while a Route Table is a collection of route rules.
 
 
 
-## 5.1 Internet Gateway — IGW
+## 10. Does a Route Table Provide Security?
 
-An **Internet Gateway** provides a path between a VCN and the **public internet.**
+No.
 
-### Main Purpose
+A Route Table controls **routing.**
 
-It is commonly used for **public internet connectivity.**
+Security Lists, NSGs and firewall policies control **whether traffic is allowed or denied.**
 
-### Common Use Cases
+**Easy Way to Remember**
 
-•	**Public web servers**
+**Route Table →** Where should traffic go?
+
+**Security Controls →** Is the traffic allowed?
+
+**Q. Does a Route Table provide security?**
+
+**Answer:**
+
+No. A Route Table determines where traffic should go, while Security Lists, NSGs and firewall policies determine whether the traffic is allowed.
+
+
+
+## 11. OCI Gateways
+
+OCI provides different gateways for different connectivity requirements.
+
+The main gateways relevant to basic networking are:
+
+1.	Internet Gateway
+
+2.	NAT Gateway
+
+3.	Service Gateway
+
+4.	DRG
+
+5.	LPG
+
+
+
+### 11.1 Internet Gateway – IGW
+
+An **Internet Gateway** provides a path between a VCN and the public internet.
+
+**Common Use**
+
+•	Public web servers
 
 •	Internet-facing applications
 
@@ -478,406 +440,532 @@ It is commonly used for **public internet connectivity.**
 **Typical Route**
 
 
-**Destination:** 0.0.0.0/0
+0.0.0.0/0 → Internet Gateway
 
-**Target:** Internet Gateway
+An Internet Gateway does not provide security by itself. Appropriate Security Lists, NSGs and other security controls are still required.
 
+**Q. What is an Internet Gateway?**
 
-### **Important Requirements**
+**Answer:**
 
-For a resource to communicate with the internet through an Internet Gateway, the required configuration includes:
-
-•	Appropriate **route rule**
-
-•	Appropriate **public IP connectivity**
-
-•	Required **security rules**
-
-### Important Point
-
-An Internet Gateway **does not provide security by itself.**
-
-Security is controlled through mechanisms such as:
-
-•	**Security Lists**
-
-•	**NSGs**
-
-•	**Firewall policies**
+An Internet Gateway provides a path between a VCN and the public internet and is commonly used for public internet connectivity.
 
 
 
-## 5.2 NAT Gateway
+### 11.2 NAT Gateway
 
-A **NAT Gateway (Network Address Translation Gateway)** allows resources in a **private subnet** to initiate connections to the public internet 
-without assigning public IP addresses to those resources.
+A **NAT Gateway** allows resources in a private subnet to initiate outbound connections to the internet without requiring public IP addresses on 
+those resources.
 
-### Main Purpose
+**Common Use**
 
-Outbound internet connectivity for private resources.
+Private resources may need internet access for:
 
-### Common Use Cases
-
-Private servers may need internet access for:
-
-•	**OS updates
+•	OS updates
 
 •	Package downloads
 
-•	Accessing external APIs
+•	External APIs
 
 •	Software repositories
 
 **Typical Route**
 
-**Destination:** 0.0.0.0/0
+0.0.0.0/0 → NAT Gateway
 
-**Target:** NAT Gateway
+**Important Point**
 
-### Important Points
+NAT Gateway is primarily used for **outbound-initiated connectivity.**
 
-•	Private resources do **not need public IP addresses.**
+It does not provide direct inbound internet access to the private resource.
 
-•	It is primarily used for **outbound-initiated connectivity.**
+**Q. What is a NAT Gateway?**
 
-•	It does not provide direct inbound internet access to the private resource.
+**Answer:**
 
-**Interview Answer**
-
-NAT Gateway allows private resources without public IP addresses to initiate outbound connections to the internet. The private subnet uses a route rule with 0.0.0.0/0 pointing to the NAT Gateway.
-
-## 5.3 Service Gateway
-
-A **Service Gateway** provides private access from a VCN to supported **Oracle Cloud services** without sending the traffic through the public 
-internet.
-
-### Common Use Case
-
-A private Compute instance needs to access **Object Storage.**
-
-Instead of:
-
-**Private Instance → NAT Gateway → Internet → OCI Service**
-
-the architecture can use:
-
-**Private Instance → Service Gateway → OCI Service**
-
-### Benefits
-
-•	**Private connectivity**
-
-•	No public IP required for the private resource
-
-•	Avoids routing the traffic through the public internet
-
-•	Can reduce the need to use NAT for supported OCI services
-
-### Important Point
-
-A Service Gateway is intended for **supported Oracle services**, not for general internet access.
+A NAT Gateway allows private resources without public IP addresses to initiate outbound connections to the internet.
 
 
 
-## 5.4 Dynamic Routing Gateway — DRG
+### 11.3 Service Gateway
 
-A **Dynamic Routing Gateway (DRG)** is a virtual routing component used to provide connectivity between a VCN and other networks.
+A Service Gateway provides private access from a VCN to supported Oracle Cloud services without routing the traffic through the public internet.
+
+**Example**
+
+Private Instance → Service Gateway → Object Storage
+
+**Important Point**
+
+Service Gateway is intended for **supported OCI services** and is not used for general internet access.
+
+**Q. What is a Service Gateway?**
+
+**Answer:**
+
+A Service Gateway provides private connectivity from a VCN to supported OCI services without sending the traffic through the public internet.
+
+
+
+### 11.4 Dynamic Routing Gateway – DRG
+
+A **Dynamic Routing Gateway (DRG)** is a virtual routing component used to provide connectivity between a VCN and other private networks.
 
 Common use cases include:
 
-•	**OCI VCN ↔ On-premises network**
-
-•	**OCI ↔ Remote VCNs**
+•	On-premises connectivity
 
 •	Hybrid connectivity
 
-### Common Connectivity Options
+•	Connectivity to other private networks
 
-DRG can be used with:
+**A common architecture is:**
 
-•	**IPSec VPN**
+On-Premises → VPN/FastConnect → DRG → VCN
 
-•	**FastConnect**
+**Q. What is a DRG?**
 
-•	**VCN attachments / remote network connectivity**
+**Answer:**
 
-**Example**
-
-A company's on-premises data center needs private connectivity to an OCI VCN.
-
-A common architecture is:
-
-**On-Premises → VPN/FastConnect → DRG → VCN**
-
-**Interview Answer**
-
-DRG acts as a virtual routing hub for connecting a VCN with external private networks such as on-premises environments and other VCNs. It is 
-commonly used for hybrid connectivity through VPN or FastConnect.
+A DRG is a virtual routing component used to connect a VCN with other private networks, such as an on-premises environment.
 
 
 
-## 5.5 Local Peering Gateway — LPG
+### 11.5 Local Peering Gateway – LPG
 
-A **Local Peering Gateway (LPG)** is used to establish **private connectivity between VCNs in the same OCI region.**
+An LPG is used for private connectivity between VCNs in the same OCI region.
 
-### Main Purpose
+**Key Point**
 
-VCN-to-VCN private communication within the same region.
+LPG → Same-region VCN-to-VCN connectivity
 
-**Example**
+**Q.  What is an LPG?**
 
+**Answer:**
 
-Production VCN ↔ Shared Services VCN
-
-The communication can use private IP addresses without going through the public internet.
-
-### Important Points
-
-•	Used for **same-region VCN peering.**
-
-•	Traffic uses **private connectivity.**
-
-•	The VCN CIDRs must be **non-overlapping** for normal IP communication.
+An LPG provides private connectivity between VCNs in the same OCI region.
 
 
 
-**Gateway Comparison**
+## 12. Gateway Comparison
 
 
 
-
-**Gateway** | **Main   Purpose**
+Gateway | Main   Purpose
 -- | --
-**Internet   Gateway** | Public   internet connectivity
-**NAT   Gateway** | Outbound   internet access for private resources
-**Service   Gateway** | Private   access to supported OCI services
-**DRG** | Connectivity   to on-premises and other private networks
-**LPG** | Same-region   VCN-to-VCN connectivity
-
+Internet   Gateway | Public   internet connectivity
+NAT Gateway | Private   subnet → Internet
+Service   Gateway | Private   subnet → Supported OCI services
+DRG | On-premises /   private network connectivity
+LPG | Same-region   VCN-to-VCN connectivity
 
 **Easy Way to Remember**
 
 **IGW →** Internet
 
-**NAT →** Private subnet → Internet
+**NAT →** Private → Internet
 
-**Service Gateway →** Private subnet → OCI Services
+**Service Gateway →** Private → OCI Services
 
-**DRG →** On-premises / other private networks
+**DRG →** Private Networks
 
-**LPG →** VCN ↔ VCN in same region
+**LPG →** Same-region VCNs
 
 
 
-# 6. Protocol
+**Q. What is the difference between Internet Gateway and NAT Gateway?**
+
+**Answer:**
+
+An Internet Gateway is used for public internet connectivity, while a NAT Gateway allows private resources without public IP addresses to initiate 
+outbound internet connections.
+
+
+
+**Q. What is the difference between NAT Gateway and Service Gateway?**
+
+**Answer:**
+
+NAT Gateway provides outbound connectivity from private resources to the public internet.
+
+Service Gateway provides private connectivity from a VCN to supported OCI services.
+
+
+
+**Q. What is the difference between DRG and LPG?**
+
+**Answer:**
+
+LPG is used for private connectivity between VCNs in the same region, while DRG is used for broader private network connectivity such as on-
+premises or hybrid connectivity.
+
+
+
+## 13. Network Protocol
 
 A **Network Protocol** is a set of rules that defines how devices communicate and exchange data over a network.
 
-**Protocols define things such as:**
+Protocols define:
+
+•	How communication is established
 
 •	How data is transmitted
 
 •	How data is received
 
-•	How communication is established
+•	How network errors are handled
 
-•	How data is transported
-
-•	How network errors are reported
-
-In OCI networking, protocols are important when configuring **Security Lists, NSGs and firewall rules.**
+Protocols are important when configuring Security Lists, NSGs and firewall rules.
 
 
 
-### Common Network Protocols
+**Common Protocols**
 
 **TCP**
 
-**TCP** is a **connection-oriented and reliable transport protocol.**
+Connection-oriented and reliable.
 
-Common examples:
+Examples:
 
-•	**HTTP — Port 80**
+•	HTTPS – TCP 443
 
-•	**HTTPS — Port 443**
+•	SSH – TCP 22
 
-•	**SSH — Port 22**
-
-•	**RDP — Port 3389**
-
-
+•	HTTP – TCP 80
 
 **UDP**
 
-**UDP** is a **connectionless transport protocol** with lower overhead.
+Connectionless and lower overhead.
 
-Common examples:
+Examples:
 
-•	**DNS — Port 53**
+•	DNS – UDP 53
 
 •	DHCP
 
-•	Streaming
-
 •	VoIP
-
-
 
 **ICMP**
 
-**ICMP (Internet Control Message Protocol)** is used mainly for **network diagnostics and error reporting** rather than application data transfer.
+ICMP is mainly used for network diagnostics and error reporting.
 
-**Example**
+Example:
 
-**Ping** uses ICMP Echo Request and Echo Reply messages.
+**Ping → ICMP Echo Request / Echo Reply**
 
 ICMP does not use TCP or UDP ports.
 
-This is an important interview point.
 
-### What is the difference between protocol and port?
 
-Answer:
+## 14. Protocol vs Port
 
-A **protocol** defines how the communication takes place, while a **port** identifies the specific service or application endpoint that is 
-communicating. For example, HTTPS uses TCP port 443.
+A **protocol** defines how communication occurs.
 
+A **port** identifies a specific service or application endpoint for TCP or UDP communication.
 
+**Example**
 
-## Interview Questions 
+HTTPS → TCP → Port 443
 
-### 1. What is TCP?
+Here:
 
-TCP is a connection-oriented transport protocol that provides reliable and ordered delivery of data.
+•	HTTPS = Application/service
 
-### 2. What is UDP?
+•	TCP = Transport protocol
 
-UDP is a connectionless transport protocol with lower overhead that does not provide TCP-style guarantees for delivery or ordering.
+•	443 = Port
 
-### 3. What is a Three-Way Handshake?
+**Q. What is the difference between a protocol and a port?**
 
-It is the TCP connection-establishment process using SYN, SYN-ACK and ACK messages.
+**Answer:**
 
-### 4. Why is UDP faster than TCP?
+A protocol defines how communication takes place, while a port identifies a specific service or application endpoint.
 
-UDP has lower protocol overhead because it does not establish a TCP connection or provide TCP's reliability and retransmission mechanisms.
+For example, HTTPS commonly uses TCP port 443.
 
-### 5. Give examples of TCP and UDP applications.
 
-TCP is commonly used by HTTPS, SSH and FTP, while UDP is commonly used by DNS, streaming and VoIP.
 
-### 6. What is a Trust Network?
 
-A trusted network is generally an internal and protected network containing resources that should not be directly exposed to external networks.
+**Q. What is ICMP?**
 
-### 7. What is an Untrust Network?
+**Answer:**
 
-An untrusted network represents an external or less-trusted network, such as the public internet or an internet-facing security zone.
+ICMP is a network protocol mainly used for network diagnostics and error reporting. Ping uses ICMP.
 
-### 8. Are Trust and Untrust OCI services?
 
-No. They are security and network architecture concepts used to describe different levels of network trust and exposure.
 
-### 9. What is a Firewall?
+**Q. Does ICMP use a port?**
 
-A firewall is a security control that allows or denies network traffic based on defined security rules.
-
-### 10. What is a Security List?
-
-A Security List is a set of ingress and egress security rules associated with a subnet.
-
-### 11. What is an NSG?
-
-An NSG provides security rules that can be applied to specific VNICs, giving more granular control over resource-level network access.
-
-### 12. What is the difference between Security List and NSG?
-
-Security Lists are associated with subnets, while NSGs can be associated with specific VNICs. Therefore, NSGs provide more granular security 
-control.
-
-### 13. What is a Stateful rule?
-
-A stateful rule tracks the connection state and allows the corresponding return traffic automatically.
-
-### 14. What is a Stateless rule?
-
-A stateless rule does not track connection state, so the required traffic in each direction must be explicitly allowed.
-
-### 15. What is OCI Network Firewall?
-
-OCI Network Firewall is a managed network security service used for advanced firewall capabilities and traffic inspection.
-
-### 16. What is a Route?
-
-A route defines the path or next hop used to forward traffic toward a destination network.
-
-### 17. What is a Route Table?
-
-A Route Table is a collection of route rules that determines how traffic from associated subnets is forwarded.
-
-### 18. What information does a route rule contain?
-
-A route rule generally contains a destination CIDR, target type and target.
-
-### 19. What is the difference between a Route and a Route Table?
-
-A route is an individual forwarding rule, while a route table is a collection of route rules.
-
-### 20. Does a Route Table provide security?
-
-No. A Route Table determines where traffic should go. Security Lists, NSGs and firewall policies determine whether the traffic is allowed.
-
-### 21. What is an Internet Gateway?
-
-An Internet Gateway provides a path between a VCN and the public internet and is commonly used for public internet connectivity.
-
-### 22. What is a NAT Gateway?
-
-A NAT Gateway allows private resources without public IP addresses to initiate outbound connections to the internet.
-
-### 23. What is a Service Gateway?
-
-A Service Gateway provides private access from a VCN to supported Oracle Cloud services without using the public internet.
-
-### 24. What is a DRG?
-
-A DRG is a virtual routing component used to connect VCNs with other private networks, such as on-premises environments and other VCNs.
-
-### 25. What is an LPG?
-
-An LPG provides private connectivity between VCNs in the same OCI region.
-
-### 26. What is the difference between DRG and LPG?
-
-LPG is used for local VCN-to-VCN connectivity within the same region, while DRG provides broader routing connectivity such as on-premises, hybrid 
-connectivity and other VCN attachments.
-
-### 27. What is the difference between Internet Gateway and NAT Gateway?
-
-An Internet Gateway is used for public internet connectivity, while a NAT Gateway provides outbound internet connectivity for private resources 
-without requiring them to have public IP addresses.
-
-### 28. What is the difference between NAT Gateway and Service Gateway?
-
-NAT Gateway provides outbound access to the public internet, while Service Gateway provides private access to supported Oracle Cloud services.
-
-### 29. What is a network protocol?
-
-A network protocol is a set of rules that defines how devices communicate and exchange data over a network.
-
-### 30. What is ICMP?
-
-ICMP is a network protocol mainly used for diagnostics and error reporting. Ping uses ICMP.
-
-### 31. Does ICMP use a port?
+**Answer:**
 
 No. ICMP does not use TCP or UDP ports.
 
-### 32. What are the protocol numbers of TCP, UDP and ICMP?
 
-TCP is protocol 6, UDP is protocol 17, and ICMP is protocol 1.
 
-### 33. What is the difference between a protocol and a port?
+## Scenario-Based Interview Questions
 
-A protocol defines how communication occurs, while a port identifies a specific service or application endpoint.
+### Scenario 1: SSH Connectivity Issue
 
+**Question:**
+
+A Compute instance is not reachable through SSH. What would you check?
+
+
+**Answer:**
+
+
+
+I would check the connectivity path step by step:
+
+1.	Confirm the instance is running.
+
+
+2.	Verify the source and destination.
+
+3.	Check the Route Table.
+
+4.	Check Security List ingress rules.
+
+5.	Check NSG rules if applicable.
+
+6.	Verify TCP port 22 is allowed.
+
+7.	Check the operating system firewall.
+
+8.	Verify the SSH service is running.
+
+I would identify the failing layer before making any changes.
+
+
+
+### Scenario 2: Private Instance Cannot Access Internet
+
+**Question:**
+
+A private Compute instance cannot access the internet. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify:
+
+1.	The instance is in a private subnet.
+
+2.	The subnet's Route Table has:
+
+0.0.0.0/0 → NAT Gateway
+
+3.	The NAT Gateway is available.
+
+4.	Required egress traffic is allowed by the Security List.
+
+5.	NSG rules are not blocking the traffic.
+
+6.	The operating system firewall is not blocking the traffic.
+
+
+
+### Scenario 3: Public Application is Not Reachable
+
+**Question:**
+
+A public application is not reachable from the internet. What would you check?
+
+**Answer:**
+
+I would check:
+
+
+1.	Public IP connectivity.
+
+
+2.	Route Table.
+
+3.	Internet Gateway.
+
+4.	0.0.0.0/0 → Internet Gateway route.
+
+5.	Security List ingress rules.
+
+6.	NSG ingress rules.
+
+7.	Required application port.
+
+8.	Operating system firewall.
+
+9.	Application/service status.
+
+
+
+### Scenario 4: Application Server Cannot Reach Database
+
+**Question:**
+
+An application server cannot connect to the database. How would you troubleshoot it?
+
+**Answer:**
+
+I would identify the source IP, destination IP, protocol and database port.
+
+Then I would check:
+
+1.	Route Table.
+
+2.	Security List.
+
+3.	NSG.
+
+4.	Required database port.
+
+
+5.	Operating system firewall.
+
+6.	Database service status.
+
+7.	Whether the database is listening on the expected port.
+
+### Scenario 5: Route Exists but Traffic Fails
+
+**Question:**
+
+A route exists, but the application is still unable to communicate. What would you check?
+
+**Answer:**
+
+A route alone does not guarantee connectivity.
+
+I would check:
+
+•	Correct Route Table association
+
+•	Destination CIDR
+
+•	Route target
+
+•	Security List
+
+•	NSG
+
+•	Firewall
+
+•	Source and destination
+
+•	Protocol and port
+
+•	Operating system firewall
+
+•	Application/service status
+
+
+
+### Scenario 6: Security Rule Allows Traffic but Application Fails
+
+**Question:**
+
+The Security List allows the required port, but the application is still not reachable. What would you check?
+
+**Answer:**
+
+I would check other layers because Security List is only one part of the connectivity path.
+
+I would verify:
+
+•	Route Table
+
+•	NSG
+
+•	Firewall
+
+•	Operating system firewall
+
+•	Application/service status
+
+•	Listening port
+
+•	Source and destination
+
+
+
+## Basic Network Troubleshooting Approach
+
+For a network connectivity issue, I would follow a structured approach:
+
+**Step 1 – Identify**
+
+•	Source
+
+•	Destination
+
+•	Protocol
+
+•	Port
+
+**Step 2 – Check Routing**
+
+•	Route Table
+
+•	Destination
+
+•	Target
+
+•	Gateway
+
+**Step 3 – Check Security**
+
+•	Security List
+
+•	NSG
+
+•	Firewall
+
+**Step 4 – Check Server**
+
+•	OS firewall
+
+•	Service status
+
+•	Listening port
+
+**Step 5 – Check Application**
+
+•	Application status
+
+•	Configuration
+
+•	Dependencies
+
+**Easy Troubleshooting Flow**
+
+Source → Destination → Protocol/Port → Route → Security → Server → Application
+
+
+
+## Quick Revision
+
+
+
+Concept | Remember
+-- | --
+TCP | Reliable,   connection-oriented
+UDP | Connectionless,   lower overhead
+Trust | Internal/protected
+Untrust | External/less   trusted
+Security List | Subnet-level   security
+NSG | VNIC-level   security
+Stateful | Return   traffic handled based on connection state
+Stateless | Traffic must   be explicitly permitted
+Route | Individual   forwarding rule
+Route Table | Collection of   routes
+IGW | Public   Internet
+NAT | Private →   Internet
+Service   Gateway | Private → OCI   Services
+DRG | Private/Hybrid   network connectivity
+LPG | Same-region   VCN connectivity
+ICMP | Diagnostics /   Ping
+Port | Service/application   endpoint
+
+
+**Key Interview Rule**
+
+Routing decides where traffic goes.
+
+Security controls decide whether traffic is allowed.
