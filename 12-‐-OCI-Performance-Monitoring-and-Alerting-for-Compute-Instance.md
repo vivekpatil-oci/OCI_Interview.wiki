@@ -490,212 +490,363 @@ Therefore, before creating a memory alarm, verify the available memory metric in
 9.	Verify the email notification when the condition is triggered.
 
 
-## 13. Troubleshooting
-
-### Scenario 1: Alarm is not triggering
-
-If the alarm is not triggering, I would first verify the **metric, threshold, interval, statistic, dimension, and evaluation duration.**
-
-**For example, if the condition is:**
-
-```
-CPU > 80% for 15 minutes
-```
-
-The CPU must satisfy the configured condition according to the alarm evaluation before the alarm changes state.
-
-I would also verify that the selected dimension points to the correct compute instance.
-
-### Scenario 2: Alarm is FIRING but Email is Not Received
-
-If the alarm is **FIRING** but the email is not received, I would check the notification configuration.
-
-I would verify the **Notification Topic, subscription status, email endpoint, and subscription confirmation.**
-
-**The troubleshooting path would be:**
-
-```
-Alarm → Topic → Subscription → Email
-```
-
-
-### Scenario 3: Alarm is Monitoring the Wrong Instance
-
-If the alarm is evaluating metrics from the wrong instance, I would check the **Metric Dimension.**
-
-The dimension should identify the intended compute resource.
-
-I would verify the dimension name and dimension value configured in the alarm.
-
-
-### Scenario 4: Alarm is Triggering Unexpectedly
-
-If an alarm is triggering more frequently than expected, I would verify the **threshold, interval, statistic, and evaluation duration.**
-
-For example, a low threshold or a short evaluation period may cause the alarm to trigger during normal temporary fluctuations.
-
-
-### Scenario 5: Metric Data is Not Available
-
-If the required metric is not available, I would verify that the required metric is being collected and that I am looking at the correct 
-**compartment, namespace, resource, and metric.**
-
-For Compute Agent-based metrics, I would also verify the relevant monitoring agent configuration.
-
-
-## 14. Real-Time Scenario
-
-**Scenario**
-
-The production server is experiencing high CPU utilization, but we did not receive an alert.
-
-**Interview Answer**
-
-"I would first check whether the **CpuUtilization metric** is being collected for the correct instance. Then I would verify the **alarm condition, 
-threshold, interval, statistic, dimension, and evaluation duration**. If the alarm is already in the **FIRING state**, I would focus on the **Notification Topic, subscription status, and email endpoint**. This helps me determine whether the problem is with metric collection, alarm evaluation, or notification delivery."
-
-## 15. Interview Questions and Answers
+## 13. Interview Questions & Scenario 
 
 ### Q1. What is OCI Monitoring?
 
+**Answer:**
 
-OCI Monitoring is a service used to collect and monitor metrics from OCI resources and evaluate those metrics for operational and performance monitoring.
+OCI Monitoring is a service used to collect and monitor metrics from OCI resources and evaluate their performance and operational health.
 
-### Q2. What is an Alarm?
+### Q2. What is an Alarm in OCI Monitoring?
 
-An Alarm continuously evaluates a metric against a configured condition and changes state when the condition is met.
+**Answer:**
 
-It can also send notifications when configured with the Notification service.
-
-
+An Alarm continuously evaluates a metric against a configured condition. When the condition is met, the alarm changes state and can generate a 
+notification.
 
 ### Q3. What is a Metric?
 
-A Metric is a numerical measurement collected from an OCI resource.
+**Answer:**
 
-Examples include CPU utilization, memory-related metrics, disk metrics, and network metrics.
-
-
+A Metric is a numerical measurement collected from an OCI resource, such as CPU utilization, memory-related metrics, disk metrics, or network 
+metrics.
 
 ### Q4. What is a Namespace?
 
-A Namespace identifies the source or category of the metric.
+**Answer:**
 
-**For the Compute Agent metric used in this lab:**
+A Namespace identifies the source or category of a metric. For the Compute Agent metric in this setup, the namespace is oci_computeagent.
 
-```
-oci_computeagent
-```
+### Q5. What is a Metric Dimension?
 
-### Q5. What is the difference between Metric and Alarm?
+**Answer:**
 
-A **Metric provides the measurement.
+A Dimension helps identify the specific resource or characteristic associated with a metric. It is especially useful when multiple resources 
+expose similar metrics.
 
-An **Alarm** evaluates that measurement against a configured condition and generates an alert when the condition is met.
+### Q6. What is a Statistic?
 
+**Answer:**
 
+A Statistic defines how metric data is aggregated for evaluation. Examples include Mean, Sum, Minimum, and Maximum.
 
-### Q6. What is a Dimension?
+### Q7. What is an Interval in an Alarm?
 
-A Dimension helps identify the specific resource or characteristic associated with a metric.
+**Answer:**
 
-It is useful when multiple resources expose the same type of metric.
+An Interval defines the time period over which metric data is evaluated.
 
+### Q8. What is a Trigger Condition?
 
+**Answer:**
 
-### Q7. What is the purpose of the Statistic?
+A Trigger Condition defines when an alarm should change state based on the monitored metric.
 
-The Statistic defines how metric data is aggregated for evaluation.
-
-**Examples can include:**
-
-•	Mean
-
-•	Sum
-
-•	Minimum
-
-•	Maximum
-
-In this lab, the configured statistic is **Mean.**
-
-
-
-### Q8. What is the purpose of the Interval?
-
-The Interval defines the time period over which metric data is evaluated.
-
-In this lab, the interval is **1 minute.**
-
-
-
-### Q9. What is a Trigger Condition?
-
-A trigger condition defines when the alarm should change state.
-
-**Example:**
+For example:
 
 ```
 CPU Utilization > 80% for 15 minutes
 ```
 
-### Q10. What is the difference between the two alarm creation methods?
+## Q9. What is the difference between a Metric and an Alarm?
 
-The first method creates an alarm directly from an existing metric and is faster.
+**Answer:**
 
-The second method starts from Alarm Definitions and allows more manual control over metric configuration.
+A **Metric** **provides** **the** **measurement**, while an **Alarm** **evaluates** **that** **measurement** **against** **a** **configured** 
+**condition** and changes state when the condition is satisfied.
 
+### Q10. What is the difference between Monitoring and Alerting?
 
+**Answer:**
 
-### Q11. How do you send an alarm notification through email?
+**Monitoring** collects and observes metrics, while **Alerting** uses configured conditions to identify when attention is required and can 
 
-I configure the alarm with the **Notification service**, select a **Topic**, and associate an active **Email Subscription** with that Topic.
-
-
-
-### Q12. What will you check if an alarm is not triggering?
-
-I would check the **metric, namespace, dimension, interval, statistic, threshold, and evaluation duration** and verify that the correct resource 
-is being monitored.
+generate notifications.
 
 
 
-## 16. Follow-up / Cross Questions
+### Q11. What metrics would you commonly monitor for a Compute Instance?
 
-### Q: CPU is currently 85%, but the alarm is not FIRING. Why?
+**Answer:**
 
-I would check whether the condition requires CPU to remain above 80% for a specific duration, such as 15 minutes. A short CPU spike may not 
-satisfy the configured evaluation period.
+I would commonly monitor CPU utilization, memory-related metrics, disk-related metrics, and network-related metrics, depending on the workload and 
+available metrics.
 
-### Q: Alarm is FIRING but email is not received. What will you check?
+### Q12. How would you configure an alarm for high CPU utilization?
+
+**Answer:**
+
+I would select the appropriate CPU metric and resource dimension, define the threshold and evaluation duration, and configure a Notification Topic 
+if an alert is required.
+
+For example, the requirement could be CPU above 80% for 15 minutes.
+
+### Q13. Why would you configure a duration such as 15 minutes instead of triggering immediately?
+
+**Answer:**
+
+A duration helps identify a sustained performance issue instead of triggering an alarm for a short-lived CPU spike.
+
+### Q14. What is the purpose of a Dimension when creating an alarm?
+
+**Answer:**
+
+A Dimension helps ensure that the alarm evaluates the metric for the intended resource, which is important when multiple Compute Instances have similar metrics.
+
+### Q15. What is the difference between creating an alarm from a metric graph and from Alarm Definitions?
+
+**Answer:**
+
+Creating an alarm from an existing metric graph is quicker because OCI can populate metric details automatically. Creating it from Alarm 
+Definitions provides more manual control over the namespace, metric, dimensions, interval, and statistic.
+
+### Q16. How do you send an alarm notification through email?
+
+**Answer:**
+
+I configure the alarm with the **Notification** **service**, select a **Topic**, and associate an active **Email** **Subscription** with that 
+Topic.
+
+### Q17. What happens when an alarm condition is satisfied?
+
+**Answer:**
+
+The alarm changes state based on the configured condition. If notifications are configured, the alarm publishes a notification through the 
+configured Notification Topic and subscription.
 
 
-I would check the **Notification Topic, subscription status, email endpoint, and subscription confirmation.**
 
-### Q: Why do we use Mean as the statistic?
+### Q18. CPU utilization is currently 85%, but the alarm is not FIRING. Why?
+
+**Answer:**
+
+I would check whether the alarm requires the CPU to remain above the threshold for a specific duration. For example, if the condition is CPU above 
+80% for 15 minutes, a short 85% spike may not satisfy the configured evaluation period. I would also verify the metric, dimension, interval, and 
+statistic.
+
+### Q19. An alarm is FIRING but the email notification is not received. What would you check?
+
+**Answer:**
+
+Since the alarm is already FIRING, I would focus on the notification path. I would verify the Notification Topic, subscription status, email 
+endpoint, and subscription confirmation.
+
+Alarm → Topic → Subscription → Email
+
+### Q20. An alarm is monitoring the wrong Compute Instance. How would you troubleshoot it?
+
+**Answer:**
+
+I would check the **Metric** **Dimension**, specifically the configured dimension name and value, and verify that they identify the intended 
+Compute Instance.
+
+### Q21. An alarm is triggering more frequently than expected. What would you check?
+
+**Answer:**
+
+I would verify the threshold, interval, statistic, and evaluation duration. A low threshold or short evaluation period can cause alerts during 
+temporary performance fluctuations.
+
+### Q22. The required metric is not available for a Compute Instance. What would you check?
+
+**Answer:**
+
+I would verify the compartment, namespace, resource, and metric selection. For Compute Agent-based metrics, I would also verify the relevant 
+monitoring agent configuration.
+
+### Q23. How would you troubleshoot an alarm that is not triggering?
+
+**Answer:**
+
+I would verify the metric, namespace, dimension, interval, statistic, threshold, and evaluation duration. I would also confirm that the alarm is 
+monitoring the correct Compute Instance.
+
+### Q24. Why is choosing the correct Statistic important?
+
+**Answer:**
+
+The Statistic determines how the metric data is aggregated for evaluation. I would select it based on the monitoring requirement because Mean, 
+Maximum, Minimum, or Sum can produce different alarm behavior.
+
+### Q25. How would you decide whether an alarm should use a short or long evaluation duration?
+
+**Answer:**
+
+I would base it on the nature of the workload and the requirement. For a condition where short spikes are acceptable, I would use a duration that 
+avoids unnecessary alerts. For a sustained performance issue, I would configure an appropriate longer evaluation period.
 
 
-Mean provides the average value of the metric during the configured evaluation interval. The appropriate statistic depends on the monitoring 
-requirement.
 
-### Q: Why do we configure a duration such as 15 minutes?
+### Q26. Scenario: Production CPU Alert Not Received
 
-It helps avoid triggering an alarm for a short-lived spike when the requirement is to detect a sustained performance issue.
+**Question:**
 
-### Q: What is the purpose of a dimension?
+A production server is experiencing high CPU utilization, but the support team did not receive an alert. How would you troubleshoot?
 
-A dimension helps identify the specific resource or metric characteristic being evaluated, which is especially important when multiple resources 
-have similar metrics.
+**Answer:**
 
-### Q: What is the difference between monitoring and alerting?
+I would first verify whether the CpuUtilization metric is being collected for the correct instance. Then I would check the alarm threshold, 
+interval, statistic, dimension, and evaluation duration.
 
-**Monitoring** observes and collects metrics.
+If the alarm is already **FIRING**, I would move to the notification layer and check the Topic, subscription status, and email endpoint.
 
-**Alerting** uses configured conditions to determine when an issue requires attention and can generate a notification.
+This helps me determine whether the issue is with metric collection, alarm evaluation, or notification delivery.
+
+### Q27. Scenario: CPU Is High but Alarm Remains OK
+
+**Question:**
+
+The application team reports CPU is continuously high, but the OCI alarm remains in OK state. What would you check?
+
+**Answer:**
+
+I would verify that the alarm is monitoring the correct Compute Instance and metric. Then I would check the threshold, interval, statistic, dimension, and evaluation duration.
+
+If the configured condition is CPU above 80% for 15 minutes, I would verify whether the CPU actually remained above the threshold for the required 
+duration.
+
+### Q28. Scenario: Alarm Is FIRING but No Notification
+
+**Question:**
+
+The alarm is clearly in FIRING state, but no email was received. What would be your troubleshooting approach?
+
+**Answer:**
+
+I would consider metric collection and alarm evaluation already working because the alarm is FIRING. I would therefore focus on:
+
+1.	Notification Topic
+
+2.	Subscription status
+
+3.	Email endpoint
+
+4.	Subscription confirmation
+
+I would trace:
+
+Alarm → Topic → Subscription → Email
+
+### Q29. Scenario: Wrong Instance Is Being Monitored
+
+**Question:**
+
+You created a CPU alarm, but it is evaluating another Compute Instance. What is the likely area of investigation?
+
+**Answer:**
+
+I would check the Metric Dimension because the dimension identifies the specific resource associated with the metric. I would verify the 
+configured dimension name and value.
+
+### Q30. Scenario: Too Many CPU Alerts
+
+**Question:**
+
+A production CPU alarm is generating too many alerts even though the application is functioning normally. What would you investigate?
+
+**Answer:**
+
+I would review the threshold, statistic, interval, and evaluation duration. I would check whether the threshold is too low or the evaluation 
+period is too short, causing temporary CPU spikes to trigger alerts.
+
+### Q31. Scenario: Designing Monitoring for a Production Compute Instance
+
+**Question:**
+
+You are responsible for monitoring a production Compute Instance. How would you approach the monitoring design?
+
+**Answer:**
+
+I would identify the important performance indicators for the workload, such as CPU, memory, disk, and network metrics. Then I would define 
+meaningful thresholds and evaluation periods to avoid unnecessary alerts.
+
+For important conditions, I would configure alarms and connect them to OCI Notifications so the support team receives alerts.
+
+### Q32. Scenario: Alarm Worked Earlier but Stopped Triggering
+
+**Question:**
+
+A CPU alarm was working earlier but has stopped triggering. How would you investigate?
+
+**Answer:**
+
+I would compare the current alarm configuration with the previous working configuration. I would check the metric, namespace, dimension, 
+threshold, interval, statistic, evaluation duration, and notification configuration.
+
+I would also verify that the required metric is still being collected for the intended resource.
 
 
 
-## 17. Quick Revision
+### Q33. If CPU is above the threshold for a few seconds, will an alarm configured for 15 minutes necessarily fire?
+
+**Answer:**
+
+No. The configured evaluation duration must be satisfied. A short spike may not trigger an alarm configured to detect a sustained condition such 
+as CPU above 80% for 15 minutes.
+
+### Q34. If an alarm is FIRING, does that mean the notification was successfully delivered?
+
+**Answer:**
+
+No. FIRING indicates that the alarm condition was met. Notification delivery is a separate path involving the Notification Topic, Subscription, and endpoint.
+
+### Q35. If the metric is available but the alarm is not triggering, where would you focus?
+
+**Answer:**
+
+I would focus on the alarm configuration, especially the dimension, threshold, interval, statistic, and evaluation duration.
+
+### Q36. If the alarm is FIRING, which troubleshooting layer would you check first?
+
+**Answer:**
+
+I would focus on the notification layer because the metric evaluation and alarm condition have already resulted in the FIRING state.
+
+### Q37. Why should you verify the Dimension when troubleshooting an alarm?
+
+**Answer:**
+
+Because the Dimension identifies the resource associated with the metric. An incorrect dimension can cause the alarm to evaluate a different 
+resource than intended.
+
+### Q38. What is your general troubleshooting flow for OCI Monitoring alarms?
+
+**Answer:**
+
+I troubleshoot an OCI Monitoring alarm by first verifying that the **metric** **is** **being** **collected** **for** **the** **correct** **resource**. Then I check the **metric** **dimension** **,** **threshold** **,** **interval** **,** **statistic** **,** **and** **evaluation** **duration** to confirm that the alarm condition is configured correctly.
+
+After that, I check the **alarm** **state**. If the alarm is FIRING but the notification is not received, I move to the notification configuration and verify the **Notification** **Topic** **,** **Subscription** **,** **and** **email** **endpoint**.
+
+```
+Metric Collection
+      ↓
+Correct Resource / Dimension
+      ↓
+Threshold
+      ↓
+Interval
+      ↓
+Statistic
+      ↓
+Evaluation Duration
+      ↓
+Alarm State
+      ↓
+Notification Topic
+      ↓
+Subscription
+      ↓
+Email Endpoint
+```
+
+I use this flow to isolate whether the issue is with **metric** **collection** **,** **alarm** **evaluation** **,** **or** **notification** 
+**delivery**.
+
+
+
+
+## 14. Quick Revision
 
 **Monitoring Flow**
 
@@ -744,7 +895,7 @@ Metric → Dimension → Threshold → Interval → Statistic → Duration → A
 
 
 
-## 18. 30-Second Interview Answer
+## 15. 30-Second Interview Answer
 
 "I use OCI **Monitoring** to collect and evaluate performance **metrics** from compute instances. For example, I can create an **Alarm** on the 
 **CpuUtilization** metric and configure a condition such as **CPU above 80% for 15 minutes.** While configuring the alarm, I verify the 
