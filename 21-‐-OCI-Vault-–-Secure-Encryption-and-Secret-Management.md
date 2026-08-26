@@ -602,7 +602,6 @@ For production workloads, these rules can be used according to the organization'
 •	Secret Version 
 
 
-
 •	IAM Permissions 
 
 •	Application configuration 
@@ -702,326 +701,466 @@ Application
                  Database / API
 ```
 
-## 30. Interview Questions
+## 30. Interview  Question & Answers 
+
 
 ### Q1. What is OCI Vault?
 
-OCI Vault is a managed service used to securely manage encryption keys and protect data.
+**Answer:**
 
-### Q2. What is Secret Management?
+OCI Vault is a managed service used to securely manage encryption keys and protect sensitive data used by OCI resources and applications. It 
+provides centralized control over encryption keys, key rotation, and access to keys.
 
-Secret Management is used to securely store and manage sensitive values such as passwords, API keys and authentication tokens.
+### Q2. What is a Master Encryption Key (MEK)?
 
-### Q3. Where do you create Secrets in the current OCI Console?
+**Answer:**
 
-Secrets are managed through the dedicated Secrets Management service under Identity & Security.
+A Master Encryption Key is a key used to **protect Data Encryption Keys (DEKs)** and provide centralized control over encryption operations and 
+key rotation.
 
-### Q4. Why do you use Secret Management?
+### Q3. What is a Data Encryption Key (DEK)?
 
-To avoid hardcoding sensitive credentials in application code or configuration files and to manage them securely.
+**Answer:**
 
-### Q5. What is a Secret Version?
+A Data Encryption Key is used to **encrypt the actual data**. The DEK is then protected by the Master Encryption Key. This approach is called 
+**Envelope Encryption**.
 
-A Secret Version represents a specific version of the secret content. When a secret is rotated, a new version is created.
+### Q4. What is Envelope Encryption?
 
-### Q6. Does creating a Secret automatically give Compute access?
+**Answer:**
 
-No. The Compute workload or application needs the appropriate IAM permissions to access the Secret.
+In envelope encryption, the **DEK encrypts the actual data**, while the **MEK protects the DEK**. This separates data encryption from centralized 
+key management.
 
-### Q7. What is Envelope Encryption?
+### Q5. What is a symmetric key?
 
-The DEK encrypts the actual data, while the MEK protects the DEK.
+**Answer:**
 
-### Q8. What is HSM?
+A symmetric key uses the **same key for encryption and decryption**. OCI supports symmetric algorithms such as **AES**.
 
-HSM stands for Hardware Security Module. It provides hardware-backed protection for encryption keys.
+### Q6. What is an asymmetric key?
 
-### Q9. What is the difference between HSM and Software protection?
+**Answer:**
 
-HSM provides hardware-backed key protection, while Software protection uses software-based key protection.
+An asymmetric key uses two different keys: a **public key and a private key**. OCI supports asymmetric algorithms such as **RSA and ECDSA**.
 
-### Q10. What is the difference between Vault and Secret Management?
+### Q7. What is HSM?
 
-Vault is mainly used for encryption key management, while Secret Management is used for securely storing and managing sensitive values such as 
-passwords, API keys and tokens.
+**Answer:**
 
+HSM stands for **Hardware Security Module**. With HSM protection, the key is stored and cryptographic operations are performed inside the HSM, 
+providing hardware-backed key protection.
 
+### Q8. What is the difference between HSM and Software protection?
 
-## 31. Cross Questions
+**Answer:**
 
-### Q: Port or application has access to Vault. Does that mean it can access every Secret?
+HSM protection provides hardware-backed key protection, while **Software protection** uses the Vault service's software infrastructure for key 
+storage and cryptographic operations. The choice depends on security, compliance, and workload requirements.
 
-No. Access is controlled through IAM policies and the specific permissions granted to the user or workload.
+### Q9. What is Secret Management?
 
-### Q: Why don't you store the database password directly on the Compute Instance?
+**Answer:**
 
-Because storing credentials directly in application configuration or on the instance increases security risk. I store the credential in Secret 
-Management and retrieve it securely when required.
+OCI Secret Management is used to securely **store, manage, retrieve, and rotate sensitive values** such as database passwords, API keys, 
+authentication tokens, SSH keys, and certificates.
 
-### Q: The Secret exists, but the application cannot access it. What do you check?
+### Q10. What is a Secret Version?
 
-I check the Secret, Vault, Secret Version, IAM permissions and application configuration.
+**Answer:**
 
-### Q: The password was rotated, but the application still uses the old password. What do you check?
+A Secret Version represents a specific version of secret content. When a secret is rotated, a new version is created while the Secret OCID remains 
+the same.
 
-I check which Secret Version the application is retrieving and whether the application is caching the previous value.
 
-### Q: Can you create a Secret using an RSA key?
 
-No. Secret creation requires a symmetric encryption key in the same Vault. 
+### Q11. What are the types of OCI Vault?
 
-### Q: Can the Vault type be changed after creation?
+**Answer:**
 
-No. The Vault type is selected during creation and cannot be changed later. 
+The document covers **Default Vault** and **Virtual Private Vault**.
 
+Default Vault uses shared infrastructure and is suitable for normal workloads, while Virtual Private Vault provides a dedicated HSM partition and stronger isolation for sensitive or enterprise workloads.
 
+### Q12. Can the Vault type be changed after creation?
 
-## Real-Time Scenarios – OCI Vault
+**Answer:**
 
-### Scenario 1: Application Requires Customer-Managed Encryption
+No. The Vault type is selected during creation and cannot be changed later.
 
-**Scenario**
+### Q13. What is key rotation?
 
-An application requires its data to be encrypted using a customer-managed encryption key.
+**Answer:**
 
-**Approach**
+Key rotation means creating and using a **new key version** for cryptographic operations while older key versions may still be required for 
+existing encrypted data. It is used for security and compliance requirements.
 
-I would create or use an existing **Vault**, create a **Master Encryption Key**, and configure the supported OCI resource to use the customer-
-managed key.
+### Q14. What is the difference between Oracle-managed keys and Customer-managed keys?
 
-**Interview Answer**
+**Answer:**
 
-I would use OCI Vault to create a customer-managed encryption key and configure the supported OCI resource to use that key for encryption.
+Oracle-managed keys are managed by OCI, while **Customer-managed keys** are created and controlled by the customer through OCI Vault. Customer-
+managed keys provide greater control over key access and rotation.
 
+### Q15. When would you use a Customer-managed key?
 
+**Answer:**
 
-### Scenario 2: Encryption Operation is Failing
+I would use a Customer-managed key when the organization requires greater control over **key access, key rotation, and security policies**.
 
-**Scenario**
+### Q16. What is the basic encryption flow using OCI Vault?
 
-An OCI resource is configured with a customer-managed key, but the encryption operation is failing.
+**Answer:**
 
-**Approach**
+The application or OCI resource uses a **Data Encryption Key to encrypt the actual data**. The DEK is then protected by the **Master Encryption 
+Key** managed through OCI Vault.
 
-I verify the **Vault state, key state, key version, IAM permissions, and resource encryption configuration.**
+**Application / OCI Resource → DEK → Encrypted Data**
 
-**Interview Answer**
+**DEK → MEK → Protected DEK.**
 
-I would verify the Vault and key state first, then check the key version, IAM permissions, and the OCI resource configuration to identify where 
-the encryption operation is failing.
 
 
+### Q17. Why do you use Secret Management?
 
-### Scenario 3: Access Denied While Using Vault Key
+**Answer:**
 
-**Scenario**
+I use Secret Management to avoid storing sensitive credentials directly in application code or configuration files. It provides secure storage and 
+management of values such as database passwords, API keys, and authentication tokens.
 
-An application or OCI resource receives an Access Denied error while trying to use a Vault key.
+### Q18. Does creating a Secret automatically give Compute access?
 
-**Approach**
+**Answer:**
 
-I verify the **IAM policy, workload identity, compartment, Vault, and key permissions.**
+No. Creating a Secret does not automatically grant access to users or Compute Instances. The workload or application needs the appropriate **IAM 
+permissions** to retrieve the Secret.
 
-**Interview Answer**
+### Q19. What is the access flow for a Compute Instance retrieving a Secret?
 
-I would check the IAM policy and the identity of the application or workload to verify whether it has the required permission to use the Vault 
-key.
+**Answer:**
 
-
-
-### Scenario 4: Key Rotation is Required
-
-**Scenario**
-
-The security team asks to rotate an encryption key.
-
-**Approach**
-
-I verify the current **key version** and follow the organization's key rotation process to create and use the new key version.
-
-**Interview Answer**
-
-I use key versioning and rotation so that new encryption operations can use the latest key version while existing encrypted data continues to be 
-handled according to the key lifecycle requirements.
-
-
-
-### Scenario 5: HSM Protection is Required
-
-**Scenario**
-
-The security team requires hardware-backed protection for encryption keys.
-
-**Approach**
-
-
-I select the appropriate Vault configuration and use **HSM protection** for the encryption key.
-
-**Interview Answer**
-
-If hardware-backed protection is required, I use HSM protection for the encryption key based on the security and compliance requirements.
-
-
-### Scenario 6: Customer Wants Greater Control Over Encryption Keys
-
-**Scenario**
-
-The organization wants control over encryption key creation, access and rotation.
-
-**Approach**
-
-I use **Customer-Managed Keys** through OCI Vault instead of relying only on Oracle-managed keys.
-
-**Interview Answer**
-
-I would use customer-managed keys through OCI Vault when the organization requires greater control over key access, rotation and lifecycle 
-management.
-
-
-### Scenario 7: OCI Resource Cannot Find the Required Key
-
-**Scenario**
-
-While configuring an OCI resource, the required customer-managed key is not available for selection.
-
-**Approach**
-
-I verify the **compartment, Vault, key type, key state, and required IAM permissions.**
-
-**Interview Answer**
-
-I would verify the compartment and Vault first, then check the key type, key state and IAM permissions to identify why the key is not available.
-
-
-
-## Real-Time Scenarios – Secret Management
-
-### Scenario 1: Application Requires a Database Password
-
-**Scenario**
-
-An application requires a database password.
-
-**Approach**
-
-**I would:**
+The application running on the Compute Instance requests the Secret. IAM authorizes the request, and the application retrieves the required Secret 
+and its current version.
 
 ```
-1.	Create a Secret in Secret Management. 
-
-2.	Store the database password securely. 
-
-3.	Configure the required IAM permissions. 
-
-4.	Allow the application to retrieve the Secret. 
-
-5.	Use the retrieved credential to connect to the database. 
+Compute Instance → Application → IAM Authorization → Secret Management → Secret → Current Secret Version.
 ```
 
-**Interview Answer**
+### Q20. How do you rotate a Secret?
 
-I would store the database password in OCI Secret Management instead of hardcoding it in the application. I would configure the required IAM permissions so the application can securely retrieve the secret at runtime.
+**Answer:**
 
-### Scenario 2: Secret Rotation is Required
+When the sensitive value changes, I create a **new Secret Version** containing the updated value and ensure that the application retrieves the 
+current version.
 
-**Scenario**
+### Q21. Can you create a Secret using an RSA key?
 
-The database password needs to be changed due to a security or password rotation requirement.
+**Answer:**
 
-**Approach**
+No. Secret creation requires a **symmetric encryption key in the same Vault**. An asymmetric key cannot be used to create a Secret.
 
-I create a **new Secret Version** with the updated password and ensure that the application retrieves the current version.
+### Q22. What are Secret Rules?
 
-**Interview Answer**
+**Answer:**
 
-I would create a new Secret Version with the updated password and make sure the application retrieves the current Secret Version.
-
-
-
-### Scenario 3: Compute Cannot Access Secret
-
-**Scenario**
-
-An application running on a Compute Instance cannot retrieve a Secret.
-
-**Approach**
-
-I verify the **Secret, Vault, Secret Version, IAM policy, Compute identity, and application configuration.**
-
-**Interview Answer**
-
-I first verify the Secret, Vault and Secret Version. Then I check the IAM policy for the Compute Instance or application identity. If the 
-permissions are correct, I verify the application configuration and whether it is requesting the correct Secret.
+Secret Rules control how secret contents can be used. The document covers **Secret Reuse Rule** and **Secret Expiry Rule**, which can be used 
+according to security and compliance requirements.
 
 
 
-### Scenario 4: Application Still Uses Old Password After Rotation
+### Q23. What is the difference between OCI Vault and Secret Management?
 
-**Scenario**
+**Answer:**
 
-The database password was rotated, but the application is still using the old password.
+OCI Vault is mainly used for **encryption key management**, while Secret Management is used for **secure storage and management of sensitive 
+values** such as passwords, API keys, and tokens.
 
-**Approach**
+**Vault →** Encryption Keys
 
-I verify the **Secret Version** being retrieved by the application and check whether the application is caching the old value.
+**Secret Management →** Sensitive Values
 
-**Interview Answer**
+**IAM →** Access Control.
 
-I would check which Secret Version the application is retrieving and whether the application is caching the previous value. I would also verify 
-that the new password is synchronized with the database.
+### Q24. Why don't you store a database password directly on a Compute Instance?
 
+**Answer:**
 
+Storing credentials directly in application configuration or on the Compute Instance increases the security risk. I would store the password in 
+**Secret Management** and allow the application to retrieve it securely using IAM permissions.
 
-### Scenario 5: Secret Creation Fails
+### Q25. What would you check if an application cannot access a Secret?
 
-**Scenario**
+**Answer:**
 
-A Secret cannot be created successfully.
+I would verify the **Compartment, Vault, Secret, Secret lifecycle state, Secret Version, IAM permissions, and application configuration**. IAM permissions are one of the first areas I would verify because creating the Secret alone does not grant access.
 
-**Approach**
+### Q26. What would you check if the application still uses the old password after Secret rotation?
 
-I verify the **Compartment, Vault, Master Encryption Key, key type, key state, and IAM permissions.**
+**Answer:**
 
-**Interview Answer**
+I would verify which **Secret Version** the application is retrieving and check whether the application is caching the old value. I would also 
+verify that the new secret value is correct.
 
-I would verify the Vault and Master Encryption Key first, then check the key type, key state and IAM permissions required to create the Secret.
+### Q27. What would you check if Secret creation fails?
 
+**Answer:**
 
+I would verify the **Compartment, Vault, Master Encryption Key, key type, key state, and IAM permissions**. I would specifically verify that the 
+encryption key is a symmetric key in the same Vault.
 
-### Scenario 6: Wrong Secret is Configured in Application
+### Q28. What would you check if an OCI resource cannot find the required Customer-managed key?
 
-**Scenario**
+**Answer:**
 
-The application is retrieving a Secret, but it is receiving an unexpected value.
-
-**Approach**
-
-I verify the **Secret OCID, Secret Version, Vault and application configuration.**
-
-**Interview Answer**
-
-I would verify that the application is referencing the correct Secret and Secret Version, and then check whether the application configuration is 
-pointing to the intended Secret.
-
-
-### Scenario 7: Application Credentials Are Hardcoded
-
-**Scenario**
-
-During a security review, database credentials are found directly inside application configuration.
-
-**Approach**
-
-I would move the sensitive value to **OCI Secret Management** and configure the application's IAM access to retrieve it securely.
-
-**Interview Answer**
-
-I would avoid storing credentials directly in the application configuration. I would store them in OCI Secret Management and allow the application 
-to retrieve them securely using IAM permissions.
+I would verify the **Compartment, Vault, key type, key state, and required IAM permissions** to determine why the key is not available for 
+selection.
 
 
 
-## 32. Quick Revision
+### Q29. Scenario: Application Requires Customer-Managed Encryption
+
+**Question:**
+
+An application requires its data to be encrypted using a customer-managed encryption key. How would you approach it?
+
+**Answer:**
+
+I would create or use an existing **OCI Vault**, create a **Master Encryption Key**, and configure the supported OCI resource to use that 
+customer-managed key for encryption.
+
+This provides the organization greater control over encryption key management.
+
+### Q30. Scenario: Encryption Operation Is Failing
+
+**Question:**
+
+An OCI resource is configured with a customer-managed key, but the encryption operation is failing. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify the **Vault state and key state** first. Then I would check the **key version, IAM permissions, and OCI resource encryption 
+configuration** to identify where the encryption operation is failing.
+
+### Q31. Scenario: Access Denied While Using Vault Key
+
+**Question:**
+
+An application or OCI resource receives an Access Denied error while trying to use a Vault key. What would you check?
+
+**Answer:**
+
+I would check the **IAM policy and workload identity** first. Then I would verify the relevant **Compartment, Vault, and key permissions** to 
+confirm that the workload has the required authorization to use the key.
+
+### Q32. Scenario: Key Rotation Is Required
+
+**Question:**
+
+The security team asks to rotate an encryption key. How would you approach it?
+
+**Answer:**
+
+I would verify the current **key version** and follow the organization's key rotation process to create and use the new key version. Existing 
+encrypted data may still require older key versions according to the key lifecycle requirements.
+
+### Q33. Scenario: HSM Protection Is Required
+
+**Question:**
+
+The security team requires hardware-backed protection for encryption keys. What would you use?
+
+**Answer:**
+
+I would use **HSM protection** based on the organization's security and compliance requirements because HSM provides hardware-backed key 
+protection.
+
+### Q34. Scenario: Organization Requires Greater Control Over Encryption Keys
+
+**Question:**
+
+The organization wants control over encryption key creation, access, and rotation. What would you use?
+
+**Answer:**
+
+I would use **Customer-managed keys through OCI Vault** because they provide greater control over key access, rotation, and lifecycle management.
+
+
+
+### Q35. Scenario: Application Requires a Database Password
+
+**Question:**
+
+An application running on a Compute Instance requires a database password. How would you implement it securely?
+
+**Answer:**
+
+I would store the database password in **OCI Secret Management** instead of hardcoding it in the application. Then I would configure the required 
+IAM permissions so the application can securely retrieve the Secret at runtime.
+
+The flow is:
+
+```
+Compute Instance → Application → IAM Authorization → Secret Management → Secret Version → Database Password → Database.
+```
+
+### Q36. Scenario: Secret Rotation Is Required
+
+**Question:**
+
+The database password needs to be changed due to a security or password rotation requirement. What would you do?
+
+**Answer:**
+
+I would create a **new Secret Version** containing the updated password and ensure that the application retrieves the current Secret Version.
+
+### Q37. Scenario: Compute Cannot Access Secret
+
+**Question:**
+
+An application running on a Compute Instance cannot retrieve a Secret. How would you troubleshoot it?
+
+**Answer:**
+
+I would first verify the **Secret, Vault, and Secret Version**. Then I would check the **IAM policy and the identity of the Compute Instance or 
+application**. If the permissions are correct, I would verify the application configuration and confirm that it is requesting the correct Secret.
+
+### Q38. Scenario: Application Still Uses Old Password After Rotation
+
+**Question:**
+
+The database password was rotated, but the application is still using the old password. What would you check?
+
+**Answer:**
+
+I would check which **Secret Version** the application is retrieving and whether the application is caching the previous value. I would also 
+verify that the new password is synchronized with the database.
+
+### Q39. Scenario: Secret Creation Fails
+
+**Question:**
+
+A Secret cannot be created successfully. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify the **Compartment, Vault, Master Encryption Key, key type, key state, and IAM permissions**. I would also confirm that the 
+encryption key is a symmetric key in the same Vault.
+
+### Q40. Scenario: Application Is Using the Wrong Secret
+
+**Question:**
+
+The application is retrieving a Secret, but it is receiving an unexpected value. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify the **Secret OCID, Secret Version, Vault, and application configuration** to confirm that the application is pointing to the 
+intended Secret and version.
+
+### Q41. Scenario: Credentials Are Hardcoded
+
+**Question:**
+
+
+During a security review, database credentials are found directly inside application configuration. What would you recommend?
+
+**Answer:**
+
+I would move the sensitive credentials to **OCI Secret Management** and configure the application's IAM access so it can retrieve the credentials 
+securely instead of storing them directly in the application configuration.
+
+
+### Q42. If an application has access to Vault, can it access every Secret?
+
+**Answer:**
+
+No. Access is controlled through **IAM policies and the specific permissions** granted to the user or workload.
+
+### Q43. Why is IAM important in OCI Vault and Secret Management?
+
+**Answer:**
+
+IAM determines which users, applications, or workloads are authorized to perform operations on keys and Secrets. Creating a Vault, key, or Secret 
+does not automatically grant access to every resource.
+
+### Q44. What is the difference between MEK and DEK?
+
+**Answer:**
+
+The **DEK encrypts the actual data**, while the **MEK protects the DEK**. This is the basic model of envelope encryption.
+
+### Q45. What happens to older encrypted data after key rotation?
+
+**Answer:**
+
+A new key version can be used for new encryption operations, while older key versions may still be required to handle existing encrypted data 
+according to the key lifecycle requirements.
+
+### Q46. What is the difference between Secret rotation and Key rotation?
+
+**Answer:**
+
+**Key rotation** creates a new encryption key version for cryptographic operations, while **Secret rotation** creates a new Secret Version 
+containing the updated sensitive value.
+
+### Q47. Can an asymmetric key be used to create a Secret?
+
+**Answer:**
+
+No. Secret creation requires a symmetric encryption key in the same Vault.
+
+
+### Q48. What is your general troubleshooting approach for OCI Vault key access?
+
+**Answer:**
+
+I troubleshoot the issue **layer by layer, starting from the OCI resource and moving toward the encryption key**. First, I verify the **workload 
+identity** and confirm that the required **IAM policy** is configured.
+
+Then I check the relevant **compartment, Vault, key state, and key version**. Finally, I verify the **encryption configuration of the OCI 
+resource** to confirm that it is using the correct customer-managed key.
+
+The troubleshooting flow is:
+
+```
+OCI Resource → Workload Identity → IAM Policy → Compartment → Vault → Key → Key Version → Encryption Configuration
+```
+
+This approach helps me identify whether the issue is related to **authorization, Vault/key state, key version, or the resource's encryption 
+configuration**
+
+### Q49. What is your general troubleshooting approach for Secret access?
+
+**Answer:**
+
+I troubleshoot Secret access **layer by layer, starting from the application and moving toward the Secret**. First, I verify the application's 
+**IAM authorization** and confirm that it has permission to access the required Secret.
+
+Then I verify the **Compartment, Vault, Secret, and Secret Lifecycle State**. After that, I check the **Secret Version** to ensure the application 
+is retrieving the expected version. Finally, I verify the application's configuration to make sure it is requesting the correct Secret.
+
+The troubleshooting flow is:
+
+```
+Application → IAM Authorization → Compartment → Vault → Secret → Secret Lifecycle State → Secret Version → Application Configuration
+```
+
+This helps me isolate whether the issue is related to **IAM permissions, the Secret, its lifecycle state/version, or the application's 
+configuration**. 
+
+### Q50. How would you explain OCI Vault and Secret Management in a 3.5-year experience interview?
+
+**Answer:**
+
+I use **OCI Vault for encryption key management** and **Secret Management for sensitive values** such as database passwords, API keys, and 
+authentication tokens. I avoid hardcoding credentials in applications and use IAM policies to control access.
+
+For encryption, the **DEK encrypts the actual data and the MEK protects the DEK**. For application credentials, the application retrieves the 
+required Secret through IAM authorization and uses the current Secret Version.
+
+
+
+## 31. Quick Revision
 
 **Vault**
 
