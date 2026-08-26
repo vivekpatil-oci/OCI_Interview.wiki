@@ -49,7 +49,7 @@ A policy can contain **one or more policy statements.**
 **The basic structure is:**
 
 ```
-Allow group <group-name> to <verb> <resource-type> in compartment <compartment-name>
+Allow group <group-name> to <verb> <resource-type> in location compartmet / tenancy <compartment-name>
 ```
 
 A condition can also be added:
