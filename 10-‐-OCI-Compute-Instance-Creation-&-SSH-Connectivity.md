@@ -343,294 +343,416 @@ A controlled access path such as a bastion host can be used.
 
 
 
-## 9. SSH Troubleshooting
-
-When an OCI instance is RUNNING but SSH is not working, troubleshoot the issue layer by layer.
-
-### Scenario 1: Connection Timed Out
-
-**Possible Causes**
-
-•	Incorrect IP address
-
-•	Missing route
-
-•	Internet Gateway issue
-
-•	Port 22 not allowed
-
-•	Security List issue
-
-•	NSG issue
-
-•	Network path issue
-
-•	Instance-level issue
-
-**Troubleshooting**
-
-Check in this order:
-
-**Instance → IP → Subnet → Route Table → Internet Gateway → Security List → NSG → Port 22 → OS**
-
-
-
-### Scenario 2: Permission Denied (publickey)
-
-**If the error is:**
-
-Permission denied (publickey)
-
-**Check:**
-
-1.	Correct username.
-
-2.	Correct private key.
-
-3.	Correct key pair.
-
-4.	Correct .ppk/private key format.
-
-5.	SSH configuration on the instance.
-
-This is generally an authentication-related issue rather than a basic routing issue.
-
-
-
-## 10. Instance Has Public IP but SSH Is Not Working
-
-Do not assume that a public IP automatically means SSH will work.
-
-**Verify:**
-
-**1. Public IP**
-
-Confirm that you are using the correct public IP.
-
-**2. Route Table**
-
-Verify that the subnet route table contains the required route toward the Internet Gateway.
-
-**Example:**
-
-0.0.0.0/0 → Internet Gateway
-
-**3. Security List**
-
-Verify that TCP port 22 is allowed from the required source.
-
-**4. NSG**
-
-If the VNIC is associated with an NSG, verify the NSG ingress rules.
-
-**5. OS-Level SSH**
-
-If network connectivity is working, verify that the SSH service is running on the instance.
-
-
-
-## 11. Security List vs NSG During SSH Troubleshooting
-
-When troubleshooting SSH, verify which security controls are actually associated with the instance.
-
-**Security List**
-
-Security Lists are associated with the subnet.
-
-Therefore, the rules can affect resources in that subnet.
-
-**Network Security Group**
-
-NSGs can be associated with specific VNICs.
-
-This provides more granular control over network traffic.
-
-**Interview Point**
-
-If SSH is allowed in the Security List but blocked by an applicable NSG rule, SSH connectivity can still fail.
-
-Therefore, check both where applicable.
-
-
-
-## 12. Private Instance SSH Troubleshooting
-
-**Suppose an instance is deployed in a private subnet.**
-
-If an administrator tries to connect directly from the internet, the connection will not work simply because the instance has a private IP.
-
-**Check:**
-
-1.	Instance private IP.
-
-2.	Subnet.
-
-3.	Route table.
-
-4.	Required private connectivity.
-
-5.	Bastion host or approved management path.
-
-6.	Security List.
-
-7.	NSG.
-
-8.	Port 22.
-
-9.	SSH authentication.
-
-
-
-## 13. Real-Time Troubleshooting Scenario
-
-### Scenario
-
-**Application team reports:**
-
-"The OCI Linux server is running, but we cannot SSH into it."
-
-**Answer**
-
-I would troubleshoot the issue layer by layer.
-
-First, I would verify that the instance is in the RUNNING state and confirm the correct IP address.
-
-Then I would check whether the instance is deployed in a public or private subnet.
-
-If it is a public instance, I would verify the subnet route table and Internet Gateway configuration.
-
-Next, I would check the Security List and NSG rules for TCP port 22.
-
-If network connectivity is working but authentication fails, I would verify the SSH username and private key.
-
-Finally, if the network configuration is correct, I would check the SSH service and OS-level configuration on the instance.
-
-
-
-## 14. Interview Questions and Answers
+## 9. Interview questions and Scenario
 
 ### Q1. What is an OCI Compute Instance?
 
-An OCI Compute Instance is a virtual compute resource used to run applications and workloads in OCI. It provides compute, operating system, 
-networking, and storage resources.
+**Answer:**
 
+An OCI Compute Instance is a virtual compute resource used to run applications and workloads in OCI.
 
+### Q2. What is an Image in OCI Compute?
 
-### Q2. What is the difference between Image and Shape?
+**Answer:**
 
-**Image** defines the operating system and initial software configuration.
+An Image contains the operating system and initial software configuration used to create a Compute Instance.
 
-**Shape** defines the compute resources such as OCPU and memory.
+### Q3. What is a Shape?
 
+**Answer:**
 
+A Shape defines the compute resources assigned to an instance, such as OCPU and memory.
 
-### Q3. What is the purpose of a VNIC?
+### Q4. What is a VNIC?
 
-A VNIC provides network connectivity to the compute instance.
+**Answer:**
 
-It is associated with a subnet and can have private and, when required, public IP addressing.
+A VNIC provides network connectivity to a Compute Instance. It is associated with a subnet and provides network addressing such as a Private IP 
+and, when required, a Public IP.
 
+### Q5. What is a Boot Volume?
 
+**Answer:**
 
-### Q4. What is the difference between a public and private subnet?
+A Boot Volume contains the operating system and is used to boot the Compute Instance.
 
-A public subnet is used for resources that require a route toward the internet.
+### Q6. What is an SSH Key Pair?
 
-A private subnet is used for resources that should not be directly exposed to the public internet.
+**Answer:**
 
+An SSH key pair is used for secure key-based authentication to a Linux instance. The Public Key is associated with the instance, while the Private 
+Key is used by the administrator.
 
+### Q7. What is the difference between an Image and a Shape?
 
-### Q5. Does a public IP automatically make an instance accessible from the internet?
+**Answer:**
 
-No.
+An **Image** defines the operating system and initial software configuration, while a **Shape** defines the compute resources such as OCPU and 
+memory.
 
-The required route, gateway, security rules, and OS-level configuration must also allow the traffic.
+### Q8. What is the difference between a Public Subnet and a Private Subnet?
 
+**Answer:**
 
+A Public Subnet is generally used for resources that require public connectivity, while a Private Subnet is used for resources that should not be 
+directly exposed to the Internet.
 
-### Q6. What is the purpose of an SSH key pair?
+### Q9. What is On-Demand Capacity?
 
-An SSH key pair provides secure key-based authentication to a Linux instance.
+**Answer:**
 
-The public key is configured on the instance and the private key is used by the client for authentication.
+On-Demand Capacity is the standard compute capacity used for normal workloads where the instance is expected to continue running as long as the 
+required capacity is available.
 
+### Q10. What is Preemptible Capacity?
 
+**Answer:**
 
-### Q7. What will you check if an instance is running but SSH is not working?
+Preemptible Capacity is intended for workloads that can tolerate interruption because OCI can reclaim the capacity when required.
 
-**I would check:**
 
-1.	Instance state
 
-2.	IP address
+### Q11. When would you deploy a Compute Instance in a Public Subnet?
 
-3.	Subnet
 
-4.	Route table
+**Answer:**
 
-5.	Internet Gateway, if applicable
+I would use a Public Subnet when the workload requires public connectivity, such as an Internet-facing component, and the required routing and 
+security controls are configured.
 
-6.	Security List
+### Q12. When would you deploy a Compute Instance in a Private Subnet?
 
-7.	NSG
+**Answer:**
 
-8.	Port 22
+I would use a Private Subnet for workloads that should not have direct public Internet exposure, such as application servers, database servers, 
+and internal services.
 
-9.	SSH username
+### Q13. Does assigning a Public IP automatically make an instance accessible from the Internet?
 
-10.	Private key
+**Answer:**
 
-11.	OS-level SSH service
+No. The required Route Table, Internet Gateway, Security List or NSG rules, and OS-level configuration must also allow the traffic.
 
-### Q8. What is the difference between "Connection timed out" and "Permission denied"?
+### Q14. Why would you avoid assigning a Public IP to an internal application server?
 
-**Connection timed out** usually indicates a connectivity or network-path problem. I would check routing, gateway, Security List, NSG, and port 
-22.
+**Answer:**
 
-**Permission denied (publickey)** indicates an authentication problem. I would check the username and SSH key.
+If the server does not require direct Internet access, I would keep it private to reduce public exposure. If outbound Internet access is required, 
+I can use a NAT Gateway.
 
+### Q15. How would you provide Internet access to a Private Compute Instance?
 
+**Answer:**
 
-### Q9. Can you SSH directly to a private instance?
+I would keep the instance in a Private Subnet and configure the subnet's Route Table to use a NAT Gateway for outbound Internet access.
 
-Not directly from the public internet.
+### Q16. What is the basic SSH connectivity flow for a Public Compute Instance?
 
-A controlled access mechanism such as a bastion host or private connectivity path can be used.
+**Answer:**
 
+For a Public Compute Instance, the client connects to the instance using its **Public IP**. The traffic reaches the VCN through the **Internet 
+Gateway** and is then subject to the applicable **Security List and NSG rules**. The traffic reaches the instance through its **VNIC**, and 
+finally the **SSH service** on the instance handles the SSH connection.
 
+```
+Client
+  ↓
+Public IP
+  ↓
+Internet Gateway
+  ↓
+VCN / Subnet
+  ↓
+Security List / NSG
+  ↓
+VNIC
+  ↓
+Compute Instance
+  ↓
+SSH Service
+```
 
-### Q10. What is a Boot Volume?
+### Q17. Can you SSH directly to a Private Compute Instance from the public Internet?
 
-A Boot Volume contains the operating system and is used to boot the compute instance.
+**Answer:**
 
+Not directly. I would use a controlled access mechanism such as a Bastion host or an approved private connectivity path.
 
+### Q18. What is the purpose of the SSH private key?
 
-## 15. Important Follow-up Questions
+**Answer:**
 
-### Q: Public IP is assigned, but SSH is timing out. What will you check?
+The SSH private key is used by the client to authenticate to the Linux instance using the public key associated with that instance.
 
-I will check the route table, Internet Gateway, Security List, NSG, port 22, and the complete network path.
 
-### Q: Port 22 is allowed in the Security List, but SSH still does not work. What next?
 
-I will check whether an NSG is associated with the VNIC and whether its rules allow the traffic. Then I will verify the route and OS-level SSH 
-service.
+### Q19. A Compute Instance is RUNNING, but SSH is not working. How would you troubleshoot it?
 
-### Q: SSH reaches the server but authentication fails. What will you check?
+**Answer:**
 
-I will verify the username, private key, key pair, and SSH configuration.
+I would troubleshoot layer by layer. I would check the correct IP, subnet, Route Table, Internet Gateway if applicable, Security List, NSG, port 
+22, and then SSH authentication and the OS-level SSH service.
 
-### Q: Why do you prefer a private subnet for database servers?
+### Q20. SSH connection is timing out. What would you check?
 
-To avoid direct public exposure and restrict access through controlled application or management paths.
+**Answer:**
 
-### Q: Can a private instance access the internet?
+A connection timeout generally indicates that the traffic is not successfully reaching the instance. I would verify the instance IP, subnet, Route 
+Table, Internet Gateway if applicable, Security List, NSG, and TCP port 22. I would check these components to identify where the network path is 
+being blocked.
 
-Yes, when the required private subnet routing is configured through a NAT Gateway and the corresponding security rules allow the traffic.
 
 
+**I would treat it as a connectivity issue and check:**
 
-## 17. 30-Second Interview Revision
+•	IP address
+
+•	Subnet
+
+•	Route Table
+
+•	Internet Gateway, if applicable
+
+•	Security List
+
+•	NSG
+
+•	Port 22
+
+•	Network path
+
+### Q21. The Security List allows port 22, but SSH is still not working. What would you check next?
+
+**Answer:**
+
+I would check whether an NSG is associated with the VNIC and whether its rules allow the traffic. Then I would verify the route, gateway, and OS-
+level SSH service.
+
+### Q22. What is the difference between Connection timed out and Permission denied (publickey)?
+
+**Answer:**
+
+**Connection timed out** generally indicates a connectivity or network-path issue.
+
+**Permission denied (publickey)** generally indicates an authentication issue.
+
+For timeout, I would check routing and security controls. For publickey failure, I would check the username, private key, and SSH configuration.
+
+### Q23. An instance has a Public IP, but SSH is timing out. What would you check?
+
+**Answer:**
+
+I would not assume the Public IP is the issue. I would check the Route Table, Internet Gateway, Security List, NSG, port 22, and then the 
+instance-level SSH configuration.
+
+### Q24. Port 22 is allowed in the Security List, but the connection is still blocked. What could be the reason?
+
+**Answer:**
+
+An applicable NSG may be blocking the traffic. I would verify both Security List and NSG rules, along with the routing path.
+
+### Q25. Why do you check both Security List and NSG during SSH troubleshooting?
+
+**Answer:**
+
+Security Lists are associated with the subnet, while NSGs can be associated with specific VNICs. If both apply to the instance, both need to be 
+considered during troubleshooting.
+
+### Q26. How would you troubleshoot SSH to a Private Compute Instance?
+
+**Answer:**
+
+First, I would verify the approved management path, such as Bastion or private connectivity. Then I would check the private IP, subnet, routing, 
+Security List, NSG, port 22, and SSH authentication.
+
+### Q27. SSH was working earlier but stopped after a network change. How would you identify the RCA?
+
+**Answer:**
+
+I would compare the current configuration with the last known working configuration. I would check recent changes to the Route Table, Security 
+List, NSG, gateway, and other network controls. I would identify the change that caused the connectivity failure and then retest after correction.
+
+### Q28. The network configuration is correct, but SSH still does not work. What would you check inside the instance?
+
+**Answer:**
+
+I would check the OS firewall, SSH service status, SSH configuration, listening port, username, and key configuration.
+
+### Q29. A user receives Permission denied (publickey). What would you verify?
+
+**Answer:**
+
+I would verify the correct username, private key, key pair associated with the instance, private-key format, and SSH configuration.
+
+
+
+### Q30. Scenario: Production Server SSH Failure
+
+**Question:**
+
+The application team reports that a production Linux server is RUNNING, but they cannot SSH into it. It was working earlier. How would you handle 
+it?
+
+**Answer:**
+
+I would first confirm the instance state and correct IP address. Then I would identify whether it is a Public or Private instance.
+
+For a Public instance, I would check the Route Table, Internet Gateway, Security List, NSG, and port 22.
+
+If network connectivity is working, I would check the SSH username, private key, and OS-level SSH service.
+
+I would also compare recent network or security changes with the last known working configuration to identify the RCA.
+
+
+
+### Q31. Scenario: Private Production Instance
+
+**Question:**
+
+A production Compute Instance is in a Private Subnet and an administrator wants SSH access. How would you provide it?
+
+**Answer:**
+
+I would not expose the instance directly to the public Internet. I would use a controlled management mechanism such as a Bastion host or approved private connectivity.
+
+Then I would verify the required private routing, Security List/NSG rules, port 22, and SSH authentication.
+
+### Q32. Scenario: Public IP but No SSH
+
+**Question:**
+
+A Compute Instance has a Public IP and the Route Table has a route to the Internet Gateway, but SSH is still not working. What would you check?
+
+**Answer:**
+
+I would check the Security List and NSG rules for TCP port 22. If those are correct, I would verify the instance OS firewall, SSH service, 
+username, and private key.
+
+
+
+### Q33. Scenario: Timeout vs Authentication
+
+**Question:**
+
+You receive these two errors:
+
+•	Connection timed out
+
+•	Permission denied (publickey)
+
+How would you approach them?
+
+**Answer:**
+
+For **Connection timed out**, I would investigate the network path: IP, Route Table, gateway, Security List, NSG, and port 22.
+
+For **Permission denied (publickey)**, I would investigate authentication: username, private key, key pair, and SSH configuration.
+
+
+
+### Q34. Scenario: Security Rule Changed
+
+**Question:**
+
+SSH was working before a Security List change, and immediately after the change the connection started timing out. What would you do?
+
+**Answer:**
+
+I would compare the current Security List with the previous working configuration and verify whether TCP port 22 from the required source is still 
+allowed.
+
+If the change caused the issue, I would restore or correct the required rule according to the approved change process and retest SSH.
+
+
+
+### Q35. Scenario: Application Server Should Not Be Public
+
+**Question:**
+
+A developer asks you to assign a Public IP to a production application server only for administrative SSH access. What would you recommend?
+
+**Answer:**
+
+I would first understand the requirement. If the server does not need public exposure, I would keep it in a Private Subnet and use a controlled 
+management path such as Bastion or private connectivity.
+
+This reduces unnecessary public exposure.
+
+
+
+### Q36. Scenario: Instance Creation for Production
+
+**Question:**
+
+You are asked to create a new production Compute Instance. What would you verify before creating it?
+
+**Answer:**
+
+I would confirm the required compartment, Availability Domain, capacity type, image, shape, VCN, subnet, IP requirement, SSH authentication, boot 
+volume, routing, and security requirements.
+
+I would also verify that the selected network design matches whether the workload needs public or private connectivity.
+
+
+
+### Q37. If the instance is RUNNING, does it mean the application is reachable?
+
+**Answer:**
+
+No. RUNNING only confirms the Compute Instance state. Application reachability also depends on networking, security rules, OS configuration, and 
+whether the application service is running and listening on the required port.
+
+### Q38. If SSH is not working, would you immediately restart the instance?
+
+**Answer:**
+
+No. I would first troubleshoot the issue systematically and identify the failing layer before taking a disruptive action such as restarting the 
+instance.
+
+### Q39. How do you differentiate a network issue from an OS/application issue?
+
+**Answer:**
+
+I first verify whether traffic can reach the instance. If the connection times out, I investigate the network path and security controls. If 
+connectivity reaches the instance but authentication or application access fails, I investigate the OS, SSH service, authentication, or 
+application layer.
+
+### Q40. What is your general approach to production connectivity troubleshooting?
+
+**Answer:**
+
+I follow a layer-by-layer troubleshooting approach. I start by verifying the IP and subnet, then check the Route Table and Gateway to confirm the 
+traffic path. Next, I verify the Security List and NSG rules and the required port. If the network path is correct, I move to the OS firewall and 
+service, and finally check authentication or the application layer.
+
+
+
+**I follow a layer-by-layer approach:**
+
+```
+IP
+ ↓
+Subnet
+ ↓
+Route Table
+ ↓
+Gateway
+ ↓
+Security List / NSG
+ ↓
+Port
+ ↓
+OS Firewall / Service
+ ↓
+Authentication / Application
+```
+
+This helps me isolate the failing layer and identify the RCA before making changes.
+
+
+
+
+## 10. 30-Second Interview Revision
 
 "To create an OCI **instance**, I select the **compartment** and **Availability Domain**, choose the **capacity type**, **image**, and **shape**, 
 and then configure the **VCN, subnet**, and **public IP** based on the requirement. I configure **SSH key-based authentication** and the **boot 
