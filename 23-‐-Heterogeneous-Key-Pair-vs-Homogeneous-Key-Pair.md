@@ -408,3 +408,278 @@ DEK = Encrypts Data
 
 MEK = Protects DEK
 ```
+
+## Interview Questions & Scenario 
+
+### Q1. What is a Homogeneous Key Pair?
+
+**Answer:**
+
+A Homogeneous Key Pair means both keys belong to the **same cryptographic family or algorithm type**.
+
+For example:
+
+```
+RSA Public Key + RSA Private Key
+```
+
+Both keys belong to the RSA family.
+
+### Q2. What is a Heterogeneous Key Pair?
+
+**Answer:**
+
+A Heterogeneous Key Pair means different cryptographic algorithms or key families are used together.
+
+For example:
+
+```
+AES + RSA
+```
+
+AES can encrypt the actual data, while RSA can protect or exchange the AES key.
+
+### Q3. What is the simple difference between Homogeneous and Heterogeneous?
+
+**Answer:**
+
+```
+Homogeneous = Same cryptographic family
+
+Heterogeneous = Different cryptographic technologies combined
+```
+
+For example:
+
+```
+RSA + RSA → Homogeneous
+
+AES + RSA → Heterogeneous / Hybrid
+```
+
+### Q4. What is symmetric encryption?
+
+**Answer:**
+
+Symmetric encryption uses the **same key for encryption and decryption**. AES is an example of a symmetric encryption algorithm.
+
+### Q5. What is asymmetric encryption?
+
+**Answer:**
+
+Asymmetric encryption uses a **public key and private key**. RSA is an example of an asymmetric cryptographic algorithm.
+
+
+
+### Q6. Give an example of a Homogeneous key pair.
+
+**Answer:**
+
+An RSA public/private pair is a homogeneous key pair because both keys belong to the **RSA family**.
+
+```
+RSA Public Key → Encryption
+
+RSA Private Key → Decryption
+```
+
+### Q7. Give an example of a Heterogeneous encryption model.
+
+**Answer:**
+
+A common example is **AES + RSA hybrid encryption**.
+
+AES is used to encrypt the actual data, while RSA is used to protect the AES key.
+
+```
+Data → AES Key → Encrypted Data
+
+AES Key → RSA Public Key → Protected AES Key
+```
+
+### Q8. Why are AES and RSA used together?
+
+**Answer:**
+
+AES provides **fast data encryption**, while RSA can be used for **key exchange or key protection**. Combining them provides a practical balance 
+between performance and security.
+
+### Q9. What is Hybrid Encryption?
+
+**Answer:**
+
+Hybrid encryption combines different cryptographic technologies. Typically, a fast symmetric algorithm such as **AES encrypts the actual data**, 
+while an asymmetric algorithm such as **RSA protects or exchanges the AES key**.
+
+### Q10. What is the role of AES in hybrid encryption?
+
+**Answer:**
+
+AES is used to **encrypt the actual data** because symmetric encryption provides efficient and fast data encryption.
+
+### Q11. What is the role of RSA in hybrid encryption?
+
+**Answer:**
+
+RSA can be used to **protect or exchange the AES key** rather than encrypting large amounts of application data.
+
+
+
+### Q12. Why is heterogeneous or hybrid encryption commonly used?
+
+**Answer:**
+
+It combines the strengths of different cryptographic technologies. A symmetric algorithm such as **AES provides high-speed data encryption**, 
+while an asymmetric algorithm such as **RSA provides key protection or exchange**.
+
+This gives a practical combination of **performance and security** and is common in enterprise environments.
+
+### Q13. What is the difference between homogeneous and heterogeneous encryption in terms of complexity?
+
+**Answer:**
+
+Homogeneous encryption generally has **lower complexity** because it uses the same cryptographic family. Heterogeneous encryption has **higher 
+complexity** because multiple cryptographic technologies need to be designed and managed together.
+
+### Q14. Which provides better performance: Homogeneous or Heterogeneous encryption?
+
+**Answer:**
+
+The document describes homogeneous encryption as generally faster, while heterogeneous encryption can introduce some additional overhead because 
+multiple cryptographic mechanisms are involved.
+
+### Q15. Where is heterogeneous encryption used in real environments?
+
+**Answer:**
+
+It is commonly used in **banking, government, cloud, and enterprise environments**, where different cryptographic mechanisms may be combined 
+according to the security and performance requirements.
+
+### Q16. How does hybrid encryption work step by step?
+
+**Answer:**
+
+First, an **AES key encrypts the actual data**. Then an **RSA public key protects the AES key**.
+
+So there are two protected components:
+
+```
+Data → AES → Encrypted Data
+
+AES Key → RSA Public Key → Encrypted AES Key
+```
+
+The recipient can then use the appropriate RSA private key to recover the AES key and use the AES key to decrypt the data.
+
+
+### Q17. How does this concept relate to OCI Vault?
+
+**Answer:**
+
+In OCI Vault, envelope encryption can involve a **Data Encryption Key (DEK)** for encrypting the actual data and a **Master Encryption Key (MEK)** 
+for protecting the DEK.
+
+
+
+```
+DEK → Encrypts Data
+
+MEK → Protects DEK
+```
+
+### Q18. Is DEK and MEK the same type of key?
+
+**Answer:**
+
+They have different roles in the encryption architecture. The **DEK encrypts the actual data**, while the **MEK protects the DEK**.
+
+### Q19. What is the relationship between AES, RSA, DEK, and MEK?
+
+**Answer:**
+
+AES is a **symmetric encryption algorithm**, while RSA is an **asymmetric encryption algorithm**. In an envelope-encryption architecture, the DEK 
+is used to encrypt data and the MEK protects the DEK.
+
+
+
+### Q20. Scenario: Large Amount of Data Needs Encryption
+
+**Question:**
+
+An application needs to encrypt a large amount of data efficiently, but the encryption key also needs to be protected securely. What approach 
+would you consider?
+
+**Answer:**
+
+I would consider a **hybrid encryption approach**, where AES is used for the actual data encryption because of its performance, and an asymmetric 
+algorithm such as RSA is used to protect or exchange the AES key.
+
+### Q21. Scenario: Enterprise Requires Multiple Security Layers
+
+**Question:**
+
+An enterprise application requires multiple cryptographic mechanisms for security. What approach could be used?
+
+**Answer:**
+
+A **heterogeneous or hybrid encryption model** can be used, where different cryptographic technologies are combined according to the security and 
+performance requirements.
+
+### Q22. Scenario: Performance Is a Major Requirement
+
+**Question:**
+
+An application handles a large volume of data and encryption performance is important. Which cryptographic approach would you consider for data 
+encryption?
+
+**Answer:**
+
+I would use a symmetric algorithm such as **AES** for the actual data encryption because it provides efficient and fast encryption. If key 
+protection or exchange is also required, an asymmetric algorithm can be combined with it in a hybrid model.
+
+
+
+### Q23. Is AES asymmetric encryption?
+
+**Answer:**
+
+No. AES is a **symmetric encryption algorithm**.
+
+### Q24. Is RSA symmetric encryption?
+
+**Answer:**
+
+No. RSA is an **asymmetric cryptographic algorithm** that uses a public and private key.
+
+### Q25. Is RSA Public Key + RSA Private Key a heterogeneous pair?
+
+**Answer:**
+
+No. Both keys belong to the RSA family, so they represent a **homogeneous asymmetric key pair**.
+
+### Q26. Is AES + RSA a key pair?
+
+**Answer:**
+
+It is better described as a **hybrid/heterogeneous encryption model**, rather than a traditional public/private key pair, because AES and RSA are 
+different cryptographic technologies serving different roles.
+
+### Q27. Why not use RSA to encrypt all application data?
+
+**Answer:**
+
+The document describes RSA as being used for **key exchange or key protection**, while AES is used for high-speed data encryption. Therefore, 
+combining them provides a practical performance and security balance.
+
+### Q28. How would you explain Homogeneous vs Heterogeneous encryption in an interview?
+
+**Answer:**
+
+Homogeneous means the cryptographic keys or algorithms belong to the **same family**, such as an RSA public/private pair. **Heterogeneous** means 
+different cryptographic technologies are combined, such as **AES + RSA**, where AES provides efficient data encryption and RSA is used for key 
+protection or exchange.
+
+
+
+
+
