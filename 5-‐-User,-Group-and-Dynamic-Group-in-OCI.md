@@ -490,6 +490,146 @@ Yes. A user can belong to multiple groups based on their different access requir
 
 It provides centralized, scalable and easier-to-manage access control.
 
+### Q14. What is the difference between a User, Group and Dynamic Group?
+
+**Answer:**
+
+A User represents a human identity that can interact with OCI.
+
+A Group is a collection of users who require similar access.
+
+A Dynamic Group is a logical collection of OCI resources identified using matching rules.
+
+Interview Summary:
+
+**User =** Human Identity
+
+**Group =** Collection of Users
+
+**Dynamic Group =** Collection of OCI Resources
+
+### Q15. Why should we not store OCI user credentials on a Compute Instance?
+
+**Answer:**
+
+Storing user API keys, passwords, or other credentials directly on a Compute Instance creates a security risk.
+
+If the instance or credentials are compromised, those credentials could potentially be misused.
+
+Instead, for supported OCI resource-to-service access, I would use a Dynamic Group with Instance Principal.
+
+This allows the instance to authenticate using its resource identity instead of storing a user's credentials on the instance.
+
+
+
+
+### Q16. Does creating a Dynamic Group automatically give permissions to the resources?
+
+**Answer:**
+
+No.
+
+Creating a Dynamic Group only establishes a logical collection of OCI resources based on matching rules.
+
+The required access is provided through an appropriate IAM Policy.
+
+
+### Q17. What happens if a Compute Instance no longer matches the Dynamic Group matching rule?
+
+**Answer:**
+
+If the Compute Instance no longer satisfies the Dynamic Group's matching rule, it will no longer be treated as a member of that Dynamic Group.
+
+Therefore, permissions granted through IAM Policies to that Dynamic Group would no longer apply to that instance through that membership.
+
+
+### Q18. Can a Compute Instance belong to multiple Dynamic Groups?
+
+**Answer:**
+
+A Compute Instance can satisfy the matching rules of multiple Dynamic Groups.
+
+In such a case, the IAM Policies associated with those Dynamic Groups can contribute to the permissions available to the instance.
+
+Therefore, matching rules and policies should be designed carefully to follow the principle of least privilege.
+
+### Q19. What is the difference between Group-based access and Dynamic Group-based access?
+
+**Answer:**
+
+Group-based access is mainly used for human identities, while Dynamic Group-based access is mainly used for OCI resource identities.
+
+
+### Q20. How would you implement Least Privilege for a Compute Instance?
+
+**Answer:**
+
+First, I would identify exactly what the Compute Instance needs to access.
+
+For example, if the application only needs to read objects from Object Storage, I would provide only the required read permissions.
+
+I would avoid granting unnecessary permissions such as write, delete, or administrative access.
+
+The approach would be:
+
+1.	Identify the required OCI service.
+
+2.	Create or use an appropriate Dynamic Group.
+
+3.	Configure a precise matching rule.
+
+4.	Create an IAM Policy with only the required permissions.
+
+5.	Test the access.
+
+6.	Verify that unnecessary access is not available.
+
+
+
+### Q21. What is the purpose of a Dynamic Group Matching Rule?
+
+**Answer:**
+
+A matching rule determines which OCI resources become members of the Dynamic Group.
+
+Conceptually:
+
+```
+Matching Rule
+
+      ↓
+Identify Matching Resources
+      ↓
+Dynamic Group Membership
+      ↓
+IAM Policy
+```
+
+The resources are not manually added like users are added to a normal Group.
+
+### Q22. If the Dynamic Group and IAM Policy are correctly created, but the application still cannot access Object Storage, what would you check?
+
+**Answer:**
+
+I would troubleshoot it step by step:
+
+1.	Verify that the Compute Instance matches the Dynamic Group rule.
+
+2.	Verify that the Dynamic Group is referenced correctly in the IAM Policy.
+
+3.	Verify the policy scope and target compartment.
+
+4.	Verify that the required Object Storage permission is included.
+
+5.	Verify the Object Storage bucket and compartment.
+
+6.	Verify that the application is using the appropriate instance/resource principal authentication method.
+
+7.	Check whether the application is requesting the correct Object Storage operation.
+
+8.	Review relevant OCI/application logs for authorization errors.
+
+I would then test the access again after correcting the identified issue.
 
 
 ## 21. Scenario-Based Questions
@@ -513,6 +653,245 @@ I would use a Dynamic Group with Instance Principal and create an IAM Policy tha
 
 The instance will no longer satisfy the Dynamic Group membership criteria, so the permissions granted to that Dynamic Group would no longer apply 
 to that instance through that membership.
+
+
+### Scenario: Compute Instance Needs Object Storage Access
+
+Interviewer:
+
+You are supporting a production application running on an OCI Compute Instance.
+
+The application needs to read files from an Object Storage bucket.
+
+The Security team has a requirement that:
+
+No OCI user API key, password, or other user credentials should be stored on the Compute Instance.
+
+As an OCI Administrator, how would you provide the required access?
+
+**Answer:**
+
+I would use a Dynamic Group with Instance Principal instead of storing a user's OCI credentials on the Compute Instance.
+
+My approach would be:
+
+**Step 1 – Identify the Compute Instance**
+
+I would identify the production Compute Instance that requires access.
+
+**Step 2 – Create a Dynamic Group**
+
+I would create a Dynamic Group for the required Compute Instance or instances.
+
+The Dynamic Group would use an appropriate matching rule to identify the trusted Compute Instance.
+
+**Step 3 – Configure IAM Policy**
+
+I would create an IAM Policy that grants the Dynamic Group only the required Object Storage permissions.
+
+Since the application only needs to read objects, I would provide the required read access rather than unnecessary write or administrative 
+permissions.
+
+**Step 4 – Configure the Application**
+
+The application would use the supported Instance Principal / resource identity mechanism to authenticate to OCI rather than using a user's API key 
+or password.
+
+**Step 5 – Validate**
+
+I would verify:
+
+•	Compute Instance matches the Dynamic Group rule.
+
+•	Dynamic Group is referenced correctly in the IAM Policy.
+
+•	Policy has the required permissions.
+
+
+•	Policy scope is correct.
+
+•	Target Object Storage bucket is correct.
+
+•	Application can successfully read the required objects.
+
+**Interview Conclusion**
+
+I would use Dynamic Group + Instance Principal + IAM Policy because it provides resource-based authentication and avoids storing user credentials 
+on the Compute Instance while allowing us to follow the principle of least privilege.
+
+
+
+### Scenario: Compute Instance Gets Access Denied
+
+Interviewer:
+
+A production Compute Instance was configured to access Object Storage using a Dynamic Group and Instance Principal.
+
+The configuration was working previously, but now the application is receiving an authorization/access denied error.
+
+How would you troubleshoot it?
+
+**Answer:**
+
+I would troubleshoot it systematically.
+
+**Step 1 – Check Dynamic Group Membership**
+
+First, I would verify whether the Compute Instance still satisfies the Dynamic Group's matching rule.
+
+If the instance no longer matches the rule, it may no longer receive the permissions associated with that Dynamic Group.
+
+**Step 2 – Check the Matching Rule**
+
+I would verify that the matching rule is still based on the correct resource attributes.
+
+For example, I would check whether the instance was changed, replaced, moved, or otherwise no longer satisfies the rule.
+
+**Step 3 – Check IAM Policy**
+
+I would verify:
+
+•	Dynamic Group name/reference
+
+•	Policy statement
+
+•	Target compartment
+
+•	Required Object Storage permissions
+
+•	Policy scope
+
+**Step 4 – Check Object Storage Target**
+
+I would verify that the application is accessing the correct:
+
+•	Tenancy
+
+•	Compartment
+
+•	Bucket
+
+•	Object
+
+**Step 5 – Check Authentication Method**
+
+I would verify that the application is actually using the expected Instance Principal / resource identity mechanism and is not trying to use an 
+invalid or expired user credential.
+
+**Step 6 – Check Application Request**
+
+I would verify the exact operation being requested.
+
+**For example:**
+
+Read Object
+
+**may require different permission than:**
+
+Write Object
+
+Delete Object
+
+List Objects
+
+Therefore, I would compare the required operation with the permissions granted by the IAM Policy.
+
+**Step 7 – Test Again**
+
+After identifying and correcting the issue, I would test the application again and verify that Object Storage access is restored.
+
+**Possible RCA**
+
+**A likely root cause could be:**
+
+•	Incorrect Dynamic Group matching rule
+
+•	Compute Instance no longer matching the rule
+
+•	Incorrect IAM Policy
+
+•	Missing permission
+
+•	Wrong policy scope
+
+•	Incorrect Object Storage target
+
+•	Application using an incorrect authentication method
+
+
+**Q1. Why did you choose Dynamic Group instead of a normal Group?**
+
+**Answer:**
+
+Because the identity requiring access is a Compute Instance, which is an OCI resource rather than a human user.
+
+A normal Group is used for human users, while a Dynamic Group is used for OCI resources.
+
+
+
+**Q2. Why didn't you create a user and configure an API key on the Compute Instance?**
+
+**Answer:**
+
+That would introduce user credential management and security risk.
+
+Since the Compute Instance can use its resource identity, I would prefer Instance Principal with a Dynamic Group and IAM Policy.
+
+
+
+**Q3. What if the application needs both read and write access?**
+
+**Answer:**
+
+I would first confirm the business requirement.
+
+If write access is genuinely required, I would grant the required write permission to the Dynamic Group.
+
+I would still avoid granting unnecessary delete or administrative permissions.
+
+
+
+**Q4. What if two Compute Instances need the same Object Storage access?**
+
+**Answer:**
+
+I can create a Dynamic Group whose matching rule identifies both required Compute Instances.
+
+Then I can apply one IAM Policy to that Dynamic Group.
+
+```
+App-Server-01 ─┐
+               ├── Dynamic Group
+App-Server-02 ─┘
+                    ↓
+                IAM Policy
+                    ↓
+              Object Storage
+```
+
+
+This avoids managing the permissions separately for each instance.
+
+
+**Q5. What if only one Compute Instance should have access?**
+
+**Answer:**
+
+I would configure the Dynamic Group matching rule so that only the required Compute Instance satisfies the rule.
+
+Then I would grant the required permissions to that Dynamic Group.
+
+This provides more targeted access and follows least privilege.
+
+
+
+**Q6. What is the main security benefit of this architecture?**
+
+**Answer:**
+
+The main benefit is that we can provide resource-based access without storing user credentials on the Compute Instance.
+
+It also allows us to control the resource's permissions using IAM Policies and follow least privilege.
 
 
 ## 22. Quick Revision
