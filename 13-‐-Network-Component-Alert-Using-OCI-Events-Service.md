@@ -235,167 +235,336 @@ Then perform a test network configuration change and verify whether the notifica
 
 
 
-## 12. Troubleshooting
-
-### Scenario 1: Network Change Occurred but No Notification was Received
-
-If a network configuration change occurs but no notification is received, I would first verify that the **Event Rule is enabled** and that the 
-correct **Networking service and event type** are configured.
-
-For example, if a Security List was updated, I would verify that **Security List - Update Begin** is included in the rule.
-
-I would then verify the **Notification Topic, Subscription, and email endpoint.**
-
-
-
-### Scenario 2: Security List Change is Not Triggering the Rule
-
-If a Security List change is not generating the expected notification, I would verify that the Event Rule contains:
-
-**Security List - Update Begin**
-
-under the **Networking** service.
-
-I would also verify that the Event Rule is enabled and that the change is occurring on the expected resource.
-
-### Scenario 3: Route Table Change is Not Generating Notification
-
-If a Route Table change is not generating a notification, I would verify that:
-
-**Route Table - Update Begin**
-
-is selected in the Event Rule.
-
-I would then verify the configured **Notification Topic and Subscription.**
-
-
-
-### Scenario 4: NSG Change is Not Generating Notification
-
-If a Network Security Group change is not generating a notification, I would verify that:
-
-**Network Security Group - Update Begin**
-
-is configured under the Networking event types.
-
-I would then verify the Notification action and Topic.
-
-
-
-### Scenario 5: Event Rule is Working but Email is Not Received
-
-If the Event Rule is correctly matching the event but the email is not received, I would focus on the notification delivery path:
-
-**Event Rule → Topic → Subscription → Email**
-
-I would verify the **Topic, subscription status, email endpoint, and subscription confirmation.**
-
-
-
-### 13. Real-Time Troubleshooting Scenario
-
-**Scenario**
-
-Someone modified a Security List in the production environment, but the Network team did not receive an alert.
-
-**Answer**
-
-"I would first verify whether the **Event Rule** is enabled and whether **Security List - Update Begin** is configured under the **Networking** 
-service. Then I would verify the **Notification action, Topic, and Subscription**. If those configurations are correct, I would check the complete 
-flow from **network change → event → Event Rule → Topic → Subscription → email** to identify where the notification was missed."
-
-## 14. Event vs Alarm – Interview Comparison
-
-
-**Event** | **Alarm**
--- | --
-Detects an action or change | Evaluates a metric
-Generated when a specific action occurs | Continuously evaluates the configured condition
-Stateless | Metric-based evaluation
-Example: Security List updated | Example: CPU > 80%
-Useful for activity/change monitoring | Useful for performance monitoring
-
-
-**Interview Answer**
-
-**Events** are used when I want to react to a specific **action or change**, such as a Security List update. **Alarms** are used when I want to monitor a **metric or condition**, such as CPU utilization exceeding a threshold.
-
-
-## 15. Interview Questions and Answers
+## 12. Interview Questions & Scenario 
 
 ### Q1. What is OCI Events Service?
 
-OCI Events Service detects specific **actions or changes** occurring in OCI resources and can trigger configured actions.
+**Answer:**
 
+OCI Events Service detects specific actions or changes occurring in OCI resources and can trigger a configured action.
 
+### Q2. What is an Event in OCI?
 
-### Q2. What is an Event?
+**Answer:**
 
-An Event represents a specific action or change that occurred in an OCI resource.
+An Event represents a specific action or change that occurred in an OCI resource, such as a Security List update, Route Table update, or NSG 
+change.
 
 ### Q3. What is an Event Rule?
 
-An Event Rule defines which events should be matched and what action should be performed when a matching event occurs.
+**Answer:**
+
+An Event Rule defines which events OCI should detect and what action should be performed when a matching event occurs.
+
+
+### Q4. What is the difference between an Event and a Monitoring Alarm?
+
+**Answer:**
+
+An **Event** is generated when a specific action or change occurs, while a **Monitoring** **Alarm** evaluates a metric or condition over time.
+
+
+### Q5. What is a stateless Event?
+
+**Answer:**
+
+An Event is stateless because it represents a specific action or change that occurred rather than continuously monitoring the resource.
+
+### Q6. What is the role of Notifications in OCI Events?
+
+**Answer:**
+
+Notifications can be configured as an action for a matching Event Rule. The notification is sent to a Topic and then delivered through its 
+configured subscriptions.
+
+### Q7. What is the basic flow of OCI Events with Notifications?
+
+**Answer:**
+
+In OCI Events, when a configured action or change occurs on an OCI resource, it generates an **Event**. The **Event** **Rule** identifies the 
+matching event and triggers the configured **Notification** **action**. The notification is then sent to a **Topic**, which delivers the message 
+to its configured **Subscription**, such as an email endpoint.
 
 
 
-### Q4. What is the difference between Event and Alarm?
+**The basic flow is:**
 
-An **Event** is generated for a specific **action or change**, while an **Alarm** evaluates a **metric against a configured condition.**
+```
+Network Change → Event → Event Rule → Notification Topic → Subscription → Email.
+```
 
-### Q5. How can you monitor Security List changes?
+### Q8. How can you monitor Security List changes in OCI?
 
-I can create an **Event Rule** for the **Networking** service and select **Security List - Update Begin** as the event type. I can then configure 
-**Notifications** as the action.
+**Answer:**
 
+I can create an Event Rule for the **Networking** service and configure **Security** **List** **-** **Update** **Begin** as the event type. I can 
+then configure Notifications as the action.
 
-### Q6. How can you monitor Route Table changes?
+### Q9. How can you monitor Route Table changes?
 
-I can create an Event Rule for the **Networking** service and select **Route Table - Update Begin.**
+**Answer:**
 
+I can create an Event Rule for the **Networking** service and select **Route** **Table** **-** **Update** **Begin** as the event type.
 
+### Q10. How can you monitor NSG changes?
 
-### Q7. How can you monitor NSG changes?
+**Answer:**
 
-I can create an Event Rule for the **Networking** service and select **Network Security Group - Update Begin.**
+I can create an Event Rule for the **Networking** service and select **Network** **Security** **Group** **-** **Update** **Begin** as the event 
+type.
 
+### Q11. Can one Event Rule monitor multiple network components?
 
+**Answer:**
 
-### Q8. What action are we using in this lab?
+Yes. One Event Rule can be configured with multiple matching event types. In this setup, it can monitor Security List, Route Table, and NSG update 
+events.
 
-We are using **Notifications** as the action and sending the event to a configured **Notification Topic.**
+### Q12. Does the Events Service itself send the email?
 
+**Answer:**
 
+The Event Rule triggers the configured action. When Notifications is selected as the action, the event is sent to the configured Topic and its 
+subscriptions, such as an email subscription.
 
-### Q9. Does the Events Service itself send the email?
+### Q13. What is the purpose of the Topic in an Events configuration?
 
-The Event Rule triggers the configured action. In this lab, the action is **Notifications**, which sends the event to the configured Topic and its 
-subscriptions.
-
-
-
-## 16. Follow-up / Cross Questions
-
-### Q: Why would you use Events instead of a Monitoring Alarm for Security List changes?
-
-Because a Security List update is an **action/change**, not a continuously measured metric. Events are designed to react to such changes.
-
-### Q: What happens when a Security List is updated?
-
-A corresponding **Security List - Update Begin** event can be generated. If it matches the Event Rule, the configured Notification action is triggered.
-
-
-### Q: Can one Event Rule monitor multiple network components?
-
-Yes. In this lab, one Event Rule monitors **Security List, Route Table, and Network Security Group** update events.
-
-### Q: What happens if the Event Rule is correct but there is no email?
-
-I would check the **Notification Topic, Subscription, email endpoint, and subscription confirmation.**
-
-### Q: What is the purpose of the Topic in this configuration?
+**Answer:**
 
 The Topic acts as the communication channel between the Event Rule's Notification action and the configured subscriptions.
+
+### Q14. Why would you use Events instead of a Monitoring Alarm for Security List changes?
+
+**Answer:**
+
+A Security List update is an **action** **or** **configuration** **change**, not a continuously measured metric. Events are designed to react to 
+such actions or changes, whereas Alarms are used for metric-based conditions.
+
+### Q15. What type of network changes can you monitor using the Event Rule in this setup?
+
+**Answer:**
+
+The Event Rule can monitor:
+
+•	Security List updates
+
+•	Route Table updates
+
+•	Network Security Group updates
+
+These are configured under the Networking service.
+
+
+
+### Q16. Why would you use OCI Events for production network change monitoring?
+
+**Answer:**
+
+I would use Events to become aware of important network configuration changes such as Security List, Route Table, or NSG updates. This helps the 
+support team identify configuration changes that could affect connectivity or security.
+
+### Q17. What is the difference between monitoring a network change and monitoring network performance?
+
+**Answer:**
+
+A network configuration change, such as updating a Security List, is handled using **Events**. Network performance or a metric-based condition is 
+handled using **Monitoring** **Alarms**.
+
+For example:
+
+**Event →** Security List updated
+
+**Alarm →** Metric/condition exceeds threshold
+
+### Q18. Why is Event Rule configuration important in a production environment?
+
+**Answer:**
+
+The Event Rule determines which events should be detected and what action should be triggered. An incorrect event type or service selection can result in important configuration changes not generating notifications.
+
+### Q19. What would happen if the Event Rule is disabled?
+
+**Answer:**
+
+The rule would not process matching events while it is disabled, so the configured notification action would not be triggered through that rule.
+
+### Q20. What would you verify when creating a network configuration alert?
+
+**Answer:**
+
+I would verify the **Networking** **service**, required event types, Event Rule status, Notifications action, selected Topic, and active 
+Subscription.
+
+### Q21. Can one Event Rule send notifications to multiple destinations?
+
+**Answer:**
+
+The Event Rule can trigger a Notification Topic, and the Topic can have multiple subscriptions. This allows the same event notification to be 
+delivered to multiple configured destinations.
+
+
+
+### Q22. A Security List was modified in production, but no notification was received. How would you troubleshoot?
+
+**Answer:**
+
+I would first verify that the Event Rule is enabled and that **Security** **List** **-** **Update** **Begin** is configured under the Networking 
+service.
+
+Then I would verify the Notifications action, Topic, Subscription, and email endpoint.
+
+I would trace the complete flow:
+
+Security List Change → Event → Event Rule → Topic → Subscription → Email.
+
+### Q23. A Security List change is not triggering the Event Rule. What would you check?
+
+
+**Answer:**
+
+I would verify that **Security** **List** **-** **Update** **Begin** is configured under the Networking service. I would also verify that the 
+Event Rule is enabled and that the change is occurring on the expected resource.
+
+### Q24. A Route Table change is not generating a notification. What would you check?
+
+**Answer:**
+
+I would verify that **Route** **Table** **-** **Update** **Begin** is configured in the Event Rule. Then I would check the Notification Topic and 
+Subscription.
+
+### Q25. An NSG change is not generating a notification. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify that **Network** **Security** **Group** **-** **Update** **Begin** is configured under the Networking service. Then I would check 
+the Notifications action and selected Topic.
+
+### Q26. The Event Rule is correctly matching the event, but the email is not received. What would you check?
+
+**Answer:**
+
+At this point, I would focus on the notification delivery path:
+
+Event Rule → Topic → Subscription → Email
+
+I would verify the Topic, subscription status, email endpoint, and subscription confirmation.
+
+
+
+### Q27. Scenario: Unauthorized Production Network Change
+
+**Question:**
+
+
+Someone modifies a Security List in the production environment. The Network team needs to be alerted immediately. How would you design this?
+
+**Answer:**
+
+I would create an Event Rule for the **Networking** service and configure the appropriate Security List update event. I would use 
+
+
+**Notifications** as the action and connect it to a Topic with the required subscriptions.
+
+The flow would be:
+
+```
+Security List Update → Event → Event Rule → Notifications → Topic → Subscription → Email.
+```
+
+### Q28. Scenario: Network Configuration Monitoring
+
+**Question:**
+
+You are supporting a production environment and want to receive alerts whenever a Security List, Route Table, or NSG is updated. How would you 
+implement it?
+
+**Answer:**
+
+I would create an Event Rule for the **Networking** service and configure the required update event types for Security List, Route Table, and NSG. 
+
+Then I would configure Notifications as the action and associate the required Topic and subscriptions.
+
+One Event Rule can monitor multiple network component update events.
+
+
+
+### Q29. Scenario: Alert Not Received After Route Table Change
+
+**Question:**
+
+
+A Route Table was modified, but the Network team did not receive an email. What would be your troubleshooting approach?
+
+**Answer:**
+
+
+
+I would verify that the Event Rule is enabled and that **Route** **Table** **-** **Update** **Begin** is configured.
+
+If that is correct, I would check the Notifications action, Topic, Subscription, and email endpoint.
+
+I would isolate the issue by tracing:
+
+```
+Route Table Change → Event → Event Rule → Topic → Subscription → Email.
+```
+
+### Q30. Scenario: Event vs Alarm Decision
+
+**Question:**
+
+The requirement is to alert the Network team whenever a Security List rule is changed. Would you use an Event or a Monitoring Alarm?
+
+**Answer:**
+
+I would use **OCI** **Events**, because the requirement is based on a specific configuration change. A Monitoring Alarm would be more appropriate 
+for a metric or condition such as CPU utilization exceeding a threshold.
+
+### Q31. If the Event Rule is correct, can the email still fail?
+
+**Answer:**
+
+Yes. The Event Rule can correctly match the event while the notification delivery fails because of an issue with the Topic, Subscription, email 
+endpoint, or subscription confirmation.
+
+### Q32. If a Topic exists, does that guarantee that an event notification will be delivered?
+
+**Answer:**
+
+No. The Event Rule must trigger the Notification action, and the Topic must have an appropriate active subscription for delivery.
+
+### Q33. Why would you create separate Event Rules instead of one rule for everything?
+
+**Answer:**
+
+I would decide based on operational and notification requirements. If different teams or actions are required for different event categories, 
+separate rules can provide clearer control. If the requirements are similar, one rule can monitor multiple related event types.
+
+### Q34. What would you check first when a network-change alert stops working?
+
+**Answer:**
+
+I would first verify whether the expected Event Rule is enabled and whether the required event type is configured. Then I would trace the 
+notification path through the Topic, Subscription, and endpoint.
+
+### Q35. What is your general troubleshooting approach for OCI Events notifications?
+
+**Answer:**
+
+I first verify that the expected **resource** **action** **change** **occurred** and that the corresponding event type is configured. Then I check 
+the **Event** **Rule**, followed by the **Notifications** **action** **,** **Topic** **,** **Subscription** **,** **and** **endpoint**.
+
+This allows me to determine whether the problem is with event detection, rule matching, or notification delivery.
+
+### Q36. Explain OCI Events in a production interview in 30 seconds.
+
+**Answer:**
+
+OCI Events Service is used to detect specific actions or configuration changes in OCI resources. For example, I can monitor Security List, Route 
+Table, or NSG updates using an Event Rule. When a matching event occurs, the rule triggers the Notifications action, which sends the event through 
+a Topic to configured subscriptions such as email. For troubleshooting, I follow the complete flow from the resource change to the final 
+notification.
+
 
 ## 17. Quick Revision
 
