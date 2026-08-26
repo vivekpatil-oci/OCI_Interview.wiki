@@ -836,110 +836,399 @@ Route Table first, then check Security List / NSG rules.
 
 
 
-## 29. Interview Scenarios
+## 29. Interview Questions & Scenarios
 
-### Scenario 1 — Public and Private Subnets
+### Q1. What is a VCN in OCI?
 
-**Question: You have to design a VCN with a public and private subnet. How would you design it?**
 
 **Answer:**
 
-I would first select a non-overlapping VCN CIDR and divide it into separate subnet CIDRs. I would place Internet-facing components in the Public 
-Subnet and internal workloads in the Private Subnet. Then I would configure the required Route Tables, Gateways and security rules based on the 
-traffic requirements.
+A VCN is a logically isolated virtual network in OCI where cloud resources can be deployed and network connectivity can be configured.
 
-
-### Scenario 2 — Private Server Needs Internet
-
-**Question: A server in a Private Subnet needs to download updates from the Internet. What would you do?**
+### Q2. What is a Subnet?
 
 **Answer:**
 
-I would keep the server private and configure a NAT Gateway with the appropriate Route Table so that the server can initiate outbound Internet 
-connections without requiring a Public IP.
+A subnet is a logical subdivision of a VCN's IP address space. Its CIDR must be within the VCN CIDR.
 
-
-
-### Scenario 3 — Public Subnet Not Working
-
-
-**Question: A Compute Instance has a Public IP but cannot access the Internet. What would you check?**
+### Q3. Why do we create multiple subnets?
 
 **Answer:**
 
-I would check the Subnet Route Table, verify that there is a 0.0.0.0/0 route pointing to the Internet Gateway, and then verify the Security 
-List/NSG rules and the instance's network configuration.
+We create multiple subnets for network segmentation, security, traffic control, route management, and workload isolation.
+
+### Q4. What is a Public Subnet?
+
+**Answer:**
+
+A Public Subnet is generally used for resources that require public connectivity, such as an Internet-facing Load Balancer, when the required 
+routing, public IP, and security configuration are in place.
+
+### Q5. What is a Private Subnet?
+
+**Answer:**
+
+A Private Subnet is generally used for resources that should not have direct public Internet exposure, such as application and database servers.
+
+### Q6. What is a Route Table?
+
+**Answer:**
+
+A Route Table contains routing rules that determine where traffic from resources in a subnet should be sent.
+
+### Q7. What is an Internet Gateway?
+
+**Answer:**
+
+An Internet Gateway provides a path between the VCN and the public Internet for resources with appropriate public connectivity and routing.
+
+### Q8. What is a NAT Gateway?
+
+**Answer:**
+
+A NAT Gateway allows private resources to initiate outbound Internet connections without requiring them to have a public IP.
+
+### Q9. What is a Security List?
+
+**Answer:**
+
+A Security List acts as a virtual firewall at the subnet level. It contains ingress and egress rules to control network traffic.
+
+### Q10. What is a Regional Subnet?
+
+**Answer:**
+
+A Regional Subnet is not restricted to a single Availability Domain and can support resources across Availability Domains within an OCI Region.
 
 
-### Scenario 4 — CIDR Overlap
 
-**Question: What happens if two subnets have overlapping CIDRs?**
+### Q11. What is the difference between a Public Subnet and a Private Subnet?
+
+**Answer:**
+
+A Public Subnet is generally used for Internet-facing components, while a Private Subnet is used for internal workloads that should not have 
+direct public Internet exposure.
+
+### Q12. Does creating a Public Subnet automatically provide Internet access?
+
+**Answer:**
+
+No. Public connectivity also requires appropriate Route Table, Internet Gateway, Public IP, and security rules.
+
+### Q13. What is the difference between a Route Table and a Security List?
+
+**Answer:**
+
+A Route Table determines where traffic goes, while a Security List determines whether the traffic is allowed or denied.
+
+### Q14. What is the purpose of an Internet Gateway in a Public Subnet?
+
+**Answer:**
+
+It provides the network path between appropriately configured public resources in the VCN and the Internet.
+
+### Q15. Why would you use a NAT Gateway instead of a Public IP for a private server?
+
+**Answer:**
+
+If the server only needs outbound Internet connectivity, I would use a NAT Gateway so the server can remain private without direct public 
+exposure.
+
+### Q16. Can subnet CIDRs overlap within the same VCN?
+
+**Answer:**
+
+No. Subnet CIDRs within the same VCN must not overlap.
+
+### Q17. Why is CIDR planning important?
+
+**Answer:**
+
+CIDR planning helps provide sufficient IP space, support future growth, and avoid overlapping ranges with existing OCI or on-premises networks.
+
+### Q18. What is the traffic flow for a private instance accessing the Internet?
+
+**Answer:**
+
+A Private Instance does not have direct Internet connectivity using its private IP. When it needs outbound Internet access, the traffic is sent 
+from the Private Subnet through its Route Table to a NAT Gateway, and then the NAT Gateway provides access to the Internet.
+
+```
+Private Instance
+      ↓
+Private Subnet
+      ↓
+Route Table
+      ↓
+NAT Gateway
+      ↓
+Internet
+```
+
+The private subnet needs the appropriate route to the NAT Gateway.
+
+
+
+### Q19. How would you design a VCN with Public and Private Subnets?
+
+**Answer:**
+
+I would first select a non-overlapping VCN CIDR and divide it into non-overlapping subnet CIDRs. I would place Internet-facing components in the 
+Public Subnet and internal workloads in the Private Subnet. Then I would configure the required gateways, Route Tables, and security rules based 
+on traffic requirements.
+
+### Q20. A Compute Instance has a Public IP but cannot access the Internet. How would you troubleshoot it?
+
+**Answer:**
+
+I would check:
+
+1.	Subnet Route Table
+
+2.	0.0.0.0/0 route
+
+3.	Internet Gateway
+
+4.	Security List / NSG
+
+5.	Instance network configuration
+
+6.	OS-level firewall if required
+
+The expected path is:
+
+```
+Instance
+ ↓
+Public Subnet
+ ↓
+Route Table
+ ↓
+Internet Gateway
+ ↓
+Internet
+```
+
+### Q21. A private Compute Instance cannot access the Internet even though NAT Gateway exists. What would you check?
+
+**Answer:**
+
+I would verify:
+
+1.	Instance is in the expected Private Subnet.
+
+2.	Private subnet Route Table has the correct route to NAT Gateway.
+
+3.	NAT Gateway is available.
+
+4.	Security List / NSG allows required outbound traffic.
+
+5.	DNS resolution is working.
+
+6.	Instance-level firewall is not blocking the traffic.
+
+### Q22. What happens if two subnets have overlapping CIDRs?
 
 **Answer:**
 
 Subnet CIDRs within the same VCN cannot overlap. I would redesign the subnet ranges and assign separate non-overlapping CIDRs.
 
-## 30. Interview Questions & Answers
+### Q23. How would you choose a CIDR for a new VCN?
 
-### Q1. What is a VCN?
+**Answer:**
 
-A VCN is a logically isolated virtual network in OCI where cloud resources can be deployed and network connectivity can be configured.
+I would check existing VCN and on-premises CIDRs, current IP requirements, future growth, and planned connectivity. Then I would select a 
+sufficiently large and non-overlapping CIDR.
 
-### Q2. What is a subnet?
+### Q24. Why is CIDR overlap a major concern for VCN-to-VCN or on-premises connectivity?
 
+**Answer:**
 
-A subnet is a logical subdivision of a VCN's IP address space.
+Overlapping address spaces can create routing ambiguity and connectivity problems. Therefore, I would ensure the networks have non-overlapping 
+CIDRs before establishing connectivity.
 
-### Q3. Why do we create multiple subnets?
+### Q25. What is the difference between a Route Table and a Gateway?
 
-To provide network segmentation, security, traffic management and IP address organization.
+**Answer:**
 
-### Q4. Can subnet CIDRs overlap?
+A Route Table defines the destination and next hop, while a Gateway provides the connectivity path to another network or service.
 
-No. Subnet CIDRs within the same VCN must not overlap.
+**For example:**
 
-### Q5. What is a Public Subnet?
+```
+0.0.0.0/0
+     ↓
+Internet Gateway
+```
 
-A Public Subnet is used for resources requiring public connectivity when the required routing, public IP and security configuration are in place.
+The Route Table decides where the traffic should go; the Gateway provides the path.
 
-### Q6. What is a Private Subnet?
+### Q26. Can a Private Subnet use an Internet Gateway for outbound Internet access?
 
-A Private Subnet is used for resources that should not have direct public Internet exposure.
+**Answer:**
 
-### Q7. Does a Public Subnet automatically provide Internet access?
+For a design where the workload must remain private and access the Internet outbound, I would normally use a NAT Gateway with the appropriate 
+Route Table rather than exposing the workload through a public IP.
 
-No. Appropriate routing, Internet Gateway, Public IP and security rules are also required.
+### Q27. Why should we avoid allowing SSH from 0.0.0.0/0 in production?
 
-### Q8. What is the purpose of a Route Table?
+**Answer:**
 
-A Route Table determines where network traffic is sent.
-
-### Q9. What is the purpose of an Internet Gateway?
-
-An Internet Gateway provides a path between the VCN and the public Internet for appropriately configured resources.
-
-### Q10. What is the purpose of a NAT Gateway?
-
-A NAT Gateway allows private resources to initiate outbound Internet connections without requiring public IP addresses.
-
-### Q11. What is a Security List?
-
-A Security List is a virtual firewall at the subnet level that controls ingress and egress traffic using security rules.
-
-### Q12. What is the difference between Route Table and Security List?
-
-Route Table determines where traffic goes, while Security List determines whether traffic is allowed or denied.
-
-### Q13. What is a Regional Subnet?
-
-A Regional Subnet is not restricted to a single Availability Domain and can support resources across Availability Domains in the Region.
-
-### Q14. Why is CIDR planning important?
-
-CIDR planning provides sufficient IP space, supports future growth and prevents overlapping network ranges.
+It exposes SSH to the entire Internet and increases the attack surface. In production, I would restrict the SSH source CIDR to the required 
+trusted network or administration source.
 
 
+### Q28. What would you check if traffic is not reaching the destination?
 
+**Answer:**
+
+I would first check the Route Table to verify the traffic has the correct path. Then I would check Security List / NSG rules and other relevant 
+network controls.
+
+### Q29. What would you check if subnet creation fails?
+
+**Answer:**
+
+I would verify:
+
+•	Subnet CIDR is within the VCN CIDR.
+
+•	Subnet CIDR does not overlap with existing subnets.
+
+•	Sufficient IP address space is available.
+
+
+
+### Q30. Scenario: Private Application Server Needs Internet
+
+**Question:**
+
+A production application server is in a Private Subnet and needs to download updates from the Internet. Would you assign a Public IP?
+
+**Answer:**
+
+No. I would keep the server private and configure a NAT Gateway with the appropriate Route Table so it can initiate outbound Internet connections 
+without requiring a Public IP.
+
+
+
+### Q31. Scenario: Public Instance Cannot Access Internet
+
+**Question:**
+
+A Compute Instance has a Public IP but cannot access the Internet. What would you check?
+
+**Answer:**
+
+I would verify the subnet Route Table has a 0.0.0.0/0 route to the Internet Gateway. Then I would check Security List / NSG rules and the 
+instance's network configuration.
+
+
+### Q32. Scenario: Production VCN Design
+
+**Question:**
+
+You need to design a production VCN with Load Balancer, Application Servers, and Database Servers. How would you structure it?
+
+**Answer:**
+
+I would use a segmented design:
+
+```
+VCN
+│
+├── Public Subnet
+│      ↓
+│   Load Balancer
+│
+└── Private Subnet
+       ↓
+   Application / Database
+```
+
+I would then configure routing and security based on the required traffic flows and keep internal workloads private.
+
+
+
+### Q33. Scenario: Application Server Cannot Reach Database
+
+**Question:**
+
+An Application Server in a Private Subnet cannot connect to a Database Server in another subnet. How would you troubleshoot?
+
+**Answer:**
+
+I would check:
+
+1.	Application subnet Route Table
+
+2.	Database subnet Route Table
+
+3.	Security List / NSG rules on both sides
+
+4.	Required database port
+
+5.	Network path and CIDRs
+
+6.	Database listener/service status
+
+I would identify whether the issue is with routing, security rules, or the application/database service.
+
+
+
+### Q34. Scenario: Network Team Creates a New Subnet
+
+**Question:**
+
+The Network team wants to create a new subnet in an existing VCN. What would you verify first?
+
+**Answer:**
+
+I would check the VCN CIDR, existing subnet CIDRs, available IP space, future growth requirements, and whether the proposed subnet CIDR overlaps 
+with any existing subnet.
+
+
+
+### Q35. Scenario: Public Subnet Is Reachable but Application Is Not
+
+**Question:**
+
+The Compute Instance has a Public IP and the route to the Internet Gateway is correct, but the application is still unreachable. What would you 
+check next?
+
+**Answer:**
+
+I would check the Security List / NSG for the application port, verify the instance OS firewall, and confirm that the application is running and 
+listening on the expected IP and port.
+
+
+
+### Q36. Explain how VCN, Subnet, Route Table, Gateway and Security List work together.
+
+**Answer:**
+
+A VCN provides the overall network boundary and IP space. Subnets divide the VCN into network segments. The Route Table determines where traffic 
+should go. Gateways provide connectivity to external networks or services. Security Lists/NSGs control whether the required traffic is allowed.
+
+In a real environment, I would design these components together based on the required traffic flow rather than configuring them independently.
+
+Simple flow:
+
+```
+Resource
+   ↓
+Subnet
+   ↓
+Route Table
+   ↓
+Gateway / Next Hop
+   ↓
+Destination
+
+Security List / NSG
+        ↓
+Controls allowed traffic
+```
 
 
 **One-Minute Interview Revision**
