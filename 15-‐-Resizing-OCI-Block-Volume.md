@@ -217,174 +217,309 @@ df -h
 "When I increase a Block Volume, I first resize it from OCI and rescan the disk on Linux. Then I extend the partition, run pvresize to make the additional space available to LVM, check the free space in the Volume Group, extend the Logical Volume using lvextend, and finally resize the filesystem using resize2fs for EXT4 or xfs_growfs for XFS. I verify the final usable capacity using df -h."
 
 
-## 13. Troubleshooting
-
-### Scenario 1: OCI Volume is Increased but Linux Shows the Old Size
-
-**I verify the Block Volume size in OCI and then check:**
-
-```
-lsblk
-```
-
-If the Linux disk still shows the old capacity, I perform the disk rescan and verify the size again.
-
-### Scenario 2: Disk Size Increased but Partition Shows the Old Size
-
-**I check:**
-
-```
-sudo parted /dev/sdb print
-```
-
-If the partition has not consumed the additional disk space, **I extend it:**
-
-```
-sudo growpart /dev/sdb 1
-```
-
-**Then verify:**
-
-```
-lsblk
-```
-
-### Scenario 3: Partition is Increased but LVM Does Not Show Free Space
-
-**I run:**
-
-```
-pvresize /dev/sdb1
-```
-
-**Then verify:**
-
-```
-pvdisplay /dev/sdb1
-
-and:
-
-vgdisplay vg_u01
-```
-
-I confirm that **Free PE** is available in the Volume Group.
-
-### Scenario 4: Logical Volume is Increased but df -h Shows the Old Size
-
-**I verify the LV:**
-
-```
-lsblk
-```
-
-If the LV is already increased but df -h still shows the old filesystem size, I extend the filesystem.
-
-**For EXT4:**
-
-```
-resize2fs /dev/mapper/vg_u01-lv_u01
-```
-
-**For XFS:**
-
-```
-xfs_growfs <mount_point>
-```
-
-**Then verify:**
-
-```
-df -h
-```
-
-
-
-### Scenario 5: lvextend Cannot Use the Additional Space
-
-**I check the Volume Group:**
-
-```
-vgdisplay vg_u01
-```
-
-If there is no **Free PE**, I verify that ```pvresize``` was successfully performed and that the partition has actually been extended.
-
-
-## 14. Real-Time Troubleshooting Scenario
-
-**Scenario**
-
-The application team requested additional storage, and the OCI Block Volume was increased, but the application server still shows the old capacity.
-
-**Answer**
-
-"First, I verify the increased Block Volume size in OCI. Then I check the Linux disk using lsblk. If the new capacity is not visible, I perform a disk rescan. Once the disk is updated, I check and extend the partition using growpart. Then I run pvresize and verify the available Free PE in the Volume Group. After that, I extend the Logical Volume using lvextend and resize the filesystem using the appropriate command. Finally, I verify the usable capacity using df -h."
-
-
-## 15. Interview Questions
+## 13. Interview Question & Scenario
 
 ### Q1. What is Block Volume resizing?
 
-"Block Volume resizing means increasing the capacity of an existing OCI Block Volume when additional storage is required."
+**Answer:**
+
+Block Volume resizing means increasing the capacity of an existing OCI Block Volume when additional storage is required. The resize can be performed while the volume is attached to a running Compute Instance.
 
 ### Q2. Does increasing the OCI Block Volume automatically increase the filesystem?
 
-"No. The additional capacity must also be recognized at the Linux disk, partition, LVM, Logical Volume, and filesystem layers."
+**Answer:**
+
+No. Increasing the Block Volume at the OCI level does not automatically make the additional capacity usable by the application. The Linux storage 
+layers must also be extended appropriately.
 
 ### Q3. Why do you perform a disk rescan?
 
-"To make the Linux operating system recognize the newly increased disk capacity."
+**Answer:**
+
+I perform a disk rescan to make the Linux operating system recognize the newly increased capacity of the Block Volume.
 
 ### Q4. Why do you use growpart?
 
-"I use growpart to extend the existing partition and utilize the additional space available on the disk."
+**Answer:**
 
+I use growpart to extend the existing partition and make the additional disk space available to the partition.
 
 ### Q5. Why do you use pvresize?
 
-"I use pvresize to make the newly available partition space visible to LVM."
+**Answer:**
+
+I use pvresize to make the newly available partition space visible to the LVM layer.
 
 ### Q6. Why do you check Free PE?
 
-"Free PE represents unallocated space available in the Volume Group that can be assigned to the Logical Volume."
+**Answer:**
+
+Free PE represents unallocated space available in the Volume Group that can be allocated to the Logical Volume.
 
 ### Q7. Why do you use lvextend?
 
-"I use lvextend to increase the Logical Volume using the available free space in the Volume Group."
+**Answer:**
+
+I use lvextend to increase the size of the Logical Volume using the available free space in the Volume Group.
 
 ### Q8. Why can df -h show the old size after lvextend?
 
-"Because lvextend increases the Logical Volume, but the filesystem itself still needs to be extended."
+**Answer:**
+
+Because lvextend increases the Logical Volume, but the filesystem itself still needs to be extended before the additional capacity becomes usable.
 
 ### Q9. How do you resize an EXT4 filesystem?
 
-resize2fs /dev/mapper/vg_u01-lv_u01
+**Answer:**
+
+I use resize2fs to extend an EXT4 filesystem after increasing the Logical Volume.
 
 ### Q10. How do you resize an XFS filesystem?
 
-xfs_growfs <mount_point>
+**Answer:**
+
+I use xfs_growfs to extend an XFS filesystem after increasing the Logical Volume.
 
 
-## 16. Cross Questions
 
-### Q: How do you identify where the resize is stuck?
+### Q11. What is the complete Linux storage flow when resizing a Block Volume?
 
-"I follow the storage hierarchy and compare the size at each layer: **Disk → Partition → PV → VG → LV → Filesystem**. This tells me exactly which layer has not recognized the additional capacity."
+**Answer:**
 
-### Q: What if pvresize does not detect the new space?
+After increasing the Block Volume capacity at the OCI level, the additional space needs to be recognized through the Linux storage layers. The 
+disk first recognizes the new capacity, then the partition is extended if required. For LVM-based storage, the additional space is made available 
+to the **Physical Volume (PV)**, then to the **Volume Group (VG)**, and finally allocated to the **Logical Volume (LV)**.
 
-"I first verify the partition size using lsblk or parted. If the partition still has the old size, I extend the partition before running pvresize 
-again."
+After the Logical Volume is extended, the **filesystem must also be resized** so that the application can use the additional capacity.
 
-### Q: What if lvextend succeeds but the application still sees the old storage?
 
-"I check the filesystem using df -h. If the LV is larger but the filesystem is still smaller, I extend the filesystem using the appropriate EXT4 or XFS command."
 
-### Q: What is the final verification?
+After increasing the Block Volume, the additional capacity needs to be propagated through the Linux storage layers:
 
-"I use df -h to confirm the final usable filesystem capacity."
+```
+Disk → Partition → PV → VG → LV → Filesystem
+```
 
-## 17. Quick Revision
+Each layer must recognize the additional space before the application can use it.
+
+### Q12. What is the purpose of lsblk during Block Volume resizing?
+
+**Answer:**
+
+lsblk is used to verify the disk, partition, and LVM sizes at different stages of the resize operation.
+
+### Q13. What is the purpose of vgdisplay during a resize operation?
+
+**Answer:**
+
+vgdisplay is used to check the Volume Group and verify whether free space, such as Free PE, is available for extending the Logical Volume.
+
+### Q14. Why is the partition extended before pvresize?
+
+**Answer:**
+
+pvresize makes additional partition space available to LVM. Therefore, the partition must first be extended so that the new disk capacity becomes 
+available to the Physical Volume.
+
+### Q15. Why is the filesystem extended after the Logical Volume?
+
+**Answer:**
+
+The filesystem sits on top of the Logical Volume. Increasing the LV does not automatically increase the filesystem size, so the filesystem must be 
+extended separately to use the additional LV capacity.
+
+### Q16. Why do you use lvextend -l +100%FREE?
+
+**Answer:**
+
+It allocates all available free space in the Volume Group to the specified Logical Volume.
+
+### Q17. What is the final verification after resizing the filesystem?
+
+**Answer:**
+
+I use df -h to verify the final usable filesystem capacity and confirm that the additional storage is available to the application.
+
+
+
+### Q18. A Block Volume was increased from OCI, but Linux still shows the old disk size. What would you check?
+
+**Answer:**
+
+I would first verify the increased size in OCI. Then I would check the disk using lsblk. If Linux still shows the old capacity, I would perform 
+the appropriate disk rescan and verify the disk size again.
+
+### Q19. The disk size has increased, but the partition still shows the old size. What would you do?
+
+**Answer:**
+
+I would verify the partition using parted or lsblk. If the partition has not consumed the additional disk space, I would extend it using growpart 
+and then verify the new partition size.
+
+### Q20. The partition is increased, but LVM does not show free space. What would you check?
+
+**Answer:**
+
+I would run pvresize on the Physical Volume and then verify the PV and Volume Group using pvdisplay and vgdisplay. I would confirm that Free PE is 
+now available.
+
+### Q21. The Logical Volume is increased, but df -h still shows the old size. What would you check?
+
+**Answer:**
+
+I would verify the Logical Volume size using lsblk. If the LV is already increased, I would check the filesystem type and extend the filesystem 
+using the appropriate command:
+
+•	**EXT4 → resize2fs**
+
+•	**XFS → xfs_growfs**
+
+Then I would verify the final size using df -h.
+
+### Q22. lvextend cannot use the additional space. How would you troubleshoot it?
+
+**Answer:**
+
+I would check the Volume Group using vgdisplay and verify whether Free PE is available. If there is no free space, I would verify that the 
+partition was extended and that pvresize successfully made the additional space available to LVM.
+
+### Q23. How would you identify at which layer a Block Volume resize is stuck?
+
+**Answer:**
+
+I would compare the storage capacity at each layer, starting from the **Disk** and moving through the **Partition, Physical Volume (PV), Volume 
+Group (VG), Logical Volume (LV), and Filesystem**.
+
+I would identify the first layer that still shows the old capacity. That indicates where the resize process has stopped, and I can then extend 
+that specific layer before proceeding to the next one.
+
+
+
+This allows me to identify the first layer that has not recognized the additional capacity.
+
+
+
+### Q24. Scenario: OCI Volume Increased but Application Shows Old Capacity
+
+**Question:**
+
+The application team requested additional storage. The OCI Block Volume was successfully increased, but the application server still shows the old 
+capacity. How would you troubleshoot it?
+
+**Answer:**
+
+I would first verify the increased Block Volume size in OCI and check the Linux disk using lsblk.
+
+If the disk still shows the old size, I would perform a disk rescan. Then I would extend the partition using growpart, run pvresize, and verify 
+Free PE in the Volume Group.
+
+After that, I would extend the Logical Volume using lvextend and resize the filesystem using the appropriate command for EXT4 or XFS.
+
+Finally, I would use df -h to verify the usable capacity.
+
+### Q25. Scenario: Disk Increased but Partition Did Not
+
+**Question:**
+
+The Block Volume and Linux disk both show the increased capacity, but the partition still shows the old size. What would you do?
+
+**Answer:**
+
+I would verify the partition size using parted or lsblk. If the partition has not consumed the additional space, I would extend it using growpart 
+and verify the result again.
+
+### Q26. Scenario: No Free Space in Volume Group
+
+**Question:**
+
+The partition has been extended, but lvextend reports that there is not enough free space. What would you check?
+
+**Answer:**
+
+I would check the Physical Volume and Volume Group. I would run pvresize and then verify Free PE using pvdisplay and vgdisplay. If Free PE is 
+still unavailable, I would verify that the partition actually contains the additional space.
+
+### Q27. Scenario: LV Increased but Filesystem Still Shows Old Size
+
+**Question:**
+
+The Logical Volume size has increased successfully, but df -h still shows the old capacity. What is the likely issue?
+
+
+**Answer:**
+
+The Logical Volume has been extended, but the filesystem has not yet been extended. I would identify the filesystem type and use resize2fs for 
+EXT4 or xfs_growfs for XFS, then verify the result using df -h.
+
+### Q28. Scenario: Production Resize Request
+
+**Question:**
+
+The application team requests an increase in storage for a production server. How would you approach the change?
+
+**Answer:**
+
+I would first confirm the required new capacity and the affected Block Volume. After increasing the volume at the OCI level, I would verify each 
+Linux storage layer sequentially: disk, partition, PV, VG, LV, and filesystem.
+
+I would verify the final usable capacity with df -h and confirm that the application can use the additional storage.
+
+
+
+### Q29. If the OCI Block Volume size is increased, why can't the application immediately use the new space?
+
+
+**Answer:**
+
+Because the OCI volume size is only the first layer. Linux must also recognize the additional disk space, and the partition, LVM layers, and filesystem must be extended appropriately before the application can use it.
+
+### Q30. What if pvresize does not detect the new space?
+
+**Answer:**
+
+I would first verify the partition size using lsblk or parted. If the partition still has the old size, I would extend the partition before running pvresize again.
+
+### Q31. What if lvextend succeeds but the application still sees the old storage?
+
+**Answer:**
+
+I would check the filesystem using df -h. If the Logical Volume is larger but the filesystem is still smaller, I would extend the filesystem using 
+the appropriate command for EXT4 or XFS.
+
+### Q32. What is the final verification after a Block Volume resize?
+
+**Answer:**
+
+I use df -h to confirm that the filesystem has recognized the increased capacity and that the additional storage is usable by the application.
+
+### Q33. What is the complete resize sequence?
+
+**Answer:**
+
+The complete resize process starts by increasing the **Block Volume size at the OCI level**. The Linux operating system is then rescanned to 
+recognize the additional disk capacity. After that, the **partition is extended**, and pvresize makes the additional space available to the LVM 
+layer.
+
+Next, I check the **Free PE in the Volume Group** and use lvextend to increase the Logical Volume. Finally, I extend the filesystem so that the 
+additional Logical Volume capacity becomes usable, and use df -h to verify the final filesystem capacity.
+
+
+
+The complete sequence is:
+
+```
+OCI Volume Resize → Disk Rescan → Partition Extension → pvresize → Check Free PE → lvextend → Filesystem Resize → df -h verification.
+```
+
+### Q34. How would you explain Block Volume resizing in a production interview?
+
+**Answer:**
+
+When I increase a Block Volume, I first resize it from OCI and rescan the disk on Linux. Then I extend the partition, run pvresize to make the additional space available to LVM, check the Free PE in the Volume Group, and extend the Logical Volume. Finally, I resize the filesystem using the appropriate command for EXT4 or XFS and verify the final usable capacity using df -h.
+
+
+
+## 14. Quick Revision
 
 **Resize Sequence**
 
