@@ -338,52 +338,120 @@ Instance Pool
 Existing running instances do not automatically inherit the updated configuration. 
 
 
-## 11. Real-Time Troubleshooting
+## 11.Interview Questions & scenario 
 
-### Scenario 1: Edit / Change Shape Option Is Not Available
+### Q1. What is an Instance Configuration?
 
-I first verify the **IAM permissions** assigned to the user or group.
+**Answer:**
 
-I check whether the required Compute and Volume permissions are available.
+It is a reusable template that stores Compute Instance configuration such as shape, image, networking, SSH keys, and storage settings.
 
-If the required permissions are missing, the required configuration options may not be available. 
+### Q2. Why do we use Instance Configuration?
+
+**Answer:**
+
+It helps create consistent Compute Instances and can be used with Instance Pools.
+
+### Q3. Does modifying Instance Configuration change an existing running instance?
+
+**Answer:**
+
+No. Updating the configuration changes the template. Existing running instances do not automatically update.
+
+### Q4. What can you configure in an Instance Configuration?
+
+**Answer:**
+
+We can configure the **shape, OCPU, memory, image, networking, SSH keys, boot volume, metadata, and block volume settings**.
+
+### Q5. What is the difference between Flex and Fixed shapes?
+
+**Answer:**
+
+Flex shapes allow OCPU and memory to be adjusted, while Fixed shapes have predefined CPU and memory combinations.
 
 
 
-### Scenario 2: Shape Change Fails
+### Q6. What do you check before increasing CPU or memory?
 
-**I verify:**
+**Answer:**
 
-```
-•	Current shape type 
+I check the **current resource utilization, shape compatibility, IAM permissions, available OCI service limits, and whether downtime is 
+required**.
 
-•	Whether the target shape is supported 
+### Q7. What do you check before increasing storage?
 
-•	Available OCPU/memory limits 
+**Answer:**
 
-•	Tenancy service limits 
+I check the **current disk layout, filesystem type, LVM configuration, and required backups** before making the storage change.
 
-•	Instance state 
-```
+### Q8. What is a Flex Shape?
 
-For Flex shapes, I verify the requested OCPU and memory values are within the supported configuration and available limits. 
+**Answer:**
+
+A Flex Shape allows CPU and memory resources to be adjusted according to the workload requirement. For example, OCPU can be increased from 2 to 3 
+without necessarily selecting a completely different fixed shape.
+
+### Q9. What would you check before changing an Instance Configuration?
+
+**Answer:**
+
+I would verify **IAM permissions, required backups, current CPU/RAM/disk utilization, shape compatibility, filesystem/LVM configuration if storage 
+is involved, OCI service limits, and downtime requirements**.
+
+### Q10. Why do you check current resource utilization before increasing resources?
+
+**Answer:**
+
+I check the current CPU, memory, and disk utilization to understand the actual resource requirement before making a capacity change.
+
+### Q11. Why do you check OCI service limits before increasing resources?
+
+**Answer:**
+
+Because the tenancy must have sufficient limits for the requested OCPU, memory, or storage. If the required limit is unavailable, the resize or 
+configuration change may fail.
+
+### Q12. Why can a configuration change require downtime?
+
+**Answer:**
+
+Some changes, such as certain shape, CPU, or memory changes, may require the instance to be stopped. Therefore, I plan the change during an 
+appropriate maintenance window.
 
 
-### Scenario 3: Storage Extension Is Not Reflected in Linux
 
-**I verify the storage at the OS level:**
+### Q13. How would you approach increasing CPU and memory for a production Compute Instance?
 
-```
-lsblk
-```
+**Answer:**
 
-**Then check:**
+I first check the current CPU and memory utilization and identify the current shape. If it is a Flex Shape, I verify the required OCPU and memory 
+increase.
 
-```
-df -h
-```
+Before making the change, I check **IAM permissions, service limits, backup requirements, and downtime requirements**. If stopping the instance is 
+required, I coordinate a maintenance window. After the change, I verify the instance and application.
 
-**If LVM is being used:**
+### Q14. What would you check if the Change Shape option is not available?
+
+**Answer:**
+
+I would first verify the **IAM permissions** assigned to the user or group. I would check whether the required Compute and Volume permissions are 
+available because missing permissions can prevent configuration options such as Edit or Change Shape from being available.
+
+### Q15. What would you check if a Shape Change fails?
+
+**Answer:**
+
+I would check the **current shape type, target shape compatibility, available OCPU and memory limits, tenancy service limits, and instance 
+state**. For Flex shapes, I would also verify that the requested OCPU and memory values are supported and available.
+
+### Q16. What would you check if a storage extension is not reflected in Linux?
+
+**Answer:**
+
+I would first check the block device using lsblk and the filesystem using df -h.
+
+If LVM is being used, I would check:
 
 ```
 pvs
@@ -393,126 +461,154 @@ vgs
 lvs
 ```
 
-**I also identify the filesystem type:**
+I would also identify the filesystem type using:
 
 ```
 df -Th
 ```
 
-The source specifically highlights filesystem type and LVM configuration as important checks after storage changes. 
+This helps me determine whether the issue is at the disk, LVM, or filesystem layer.
 
-### Scenario 4: Resize Fails Because of Resource Limits
+### Q17. How would you troubleshoot a resource change that fails because of limits?
 
-I check: **Governance & Administration → Limits, Quotas and Usage**
+**Answer:**
 
-**I verify the available:**
+I would check **Governance & Administration → Limits, Quotas and Usage** and verify the available OCPU, memory, and storage limits. If the 
+requested capacity exceeds the available service limit, I would address the limit before retrying the change.
 
-```
-•	OCPU 
+### Q18. Why is backup important before changing Compute or storage configuration?
 
-•	Memory 
+**Answer:**
 
-•	Storage 
-```
-
-If the required capacity exceeds the available service limit, the limit needs to be addressed before retrying the change.
-
-### Scenario 5: Instance Does Not Come Back Properly After Change
-
-I first verify the instance state from the OCI Console.
-
-**Then I verify access:**
-
-```
-•	SSH 
-
-•	Application availability 
-
-•	OS status 
-```
-
-If SSH is unavailable, **OCI Serial Console** can be useful for troubleshooting when network-based access is not working. The source specifically 
-recommends having serial console access available before making changes. 
-
-
-## 12. Real-Time Scenario
-
-### Scenario
-
-Application team requires more CPU and memory for an existing workload.
-
-**Answer**
-
-First, I check the current CPU and memory utilization and identify the current shape. If it is a Flex shape, I verify the required OCPU and memory 
-increase. Before making the change, I check IAM permissions, service limits, backup requirements and downtime. If the change requires the instance to be stopped, I coordinate a maintenance window. I then update the required configuration and verify the instance and application after the change.
-
-
-### Scenario
-
-The boot volume size was increased, but Linux still shows the old usable filesystem size.
-
-**Answer**
-
-I first verify the block device using lsblk and check the filesystem using df -Th. Then I determine whether LVM is being used using pvs, vgs and 
-lvs. Based on the partition, LVM and filesystem structure, I extend the required storage layers and finally verify the usable filesystem capacity.
-
-## 13. Interview Questions
-
-### Q1. What is an Instance Configuration?
-
-It is a reusable template that stores Compute Instance configuration such as shape, image, networking, SSH keys and storage settings.
-
-### Q2. Why do we use Instance Configuration?
-
-It helps create consistent Compute Instances and can be used with Instance Pools.
-
-### Q3. Does modifying Instance Configuration change an existing running instance?
-
-No. Updating the configuration changes the template. Existing running instances do not automatically update.
-
-### Q4. What can you configure in an Instance Configuration?
-
-Shape, OCPU, memory, image, networking, SSH keys, boot volume, metadata and block volume settings.
-
-### Q5. What is the difference between Flex and Fixed shapes?
-
-Flex shapes allow OCPU and memory to be adjusted, while fixed shapes have predefined CPU and memory combinations.
-
-### Q6. What do you check before increasing CPU or memory?
-
-I check current utilization, shape compatibility, IAM permissions, available OCI service limits and whether downtime is required.
-
-### Q7. What do you check before increasing storage?
-
-I check the current disk layout, filesystem type, LVM configuration and take the required backup.
+Before making storage or compute changes, I take the required Boot Volume, Block Volume, and important application/configuration backups. This 
+provides a recovery option if the change causes an issue.
 
 
 
-## 14. Cross Questions
+### Q19. Scenario: Edit / Change Shape Option Is Not Available
 
-### Q: If I increase OCPU, will the application automatically use the additional CPU?
+**Question:**
+
+The application team asks you to increase the Compute Instance resources, but the **Change Shape** option is not available. What would you check?
+
+**Answer:**
+
+I would first verify the **IAM permissions** assigned to the user or group. I would check whether the required Compute and Volume permissions are 
+available. If the permissions are missing, I would address the access issue before proceeding with the configuration change.
+
+### Q20. Scenario: Shape Change Fails
+
+**Question:**
+
+You attempt to change the Compute Instance shape, but the operation fails. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify the **current shape type, target shape compatibility, available OCPU and memory limits, tenancy service limits, and instance 
+state**.
+
+If it is a Flex Shape, I would also verify that the requested OCPU and memory values are within the supported configuration and available limits.
+
+### Q21. Scenario: Storage Extension Is Not Reflected in Linux
+
+**Question:**
+
+The boot volume size was increased, but Linux still shows the old usable filesystem size. How would you troubleshoot it?
+
+**Answer:**
+
+I first verify the block device using lsblk and check the filesystem using df -Th. Then I determine whether LVM is being used using pvs, vgs, and 
+lvs.
+
+Based on the partition, LVM, and filesystem structure, I extend the required storage layers and finally verify the usable filesystem capacity.
+
+### Q22. Scenario: Instance Does Not Come Back Properly After Change
+
+**Question:**
+
+After a Compute configuration change, the instance does not come back properly. What would you check?
+
+**Answer:**
+
+I first verify the instance state from the OCI Console. Then I verify **SSH connectivity, application availability, and OS status**.
+
+If SSH is unavailable, I can use OCI Serial Console for troubleshooting when network-based access is not working.
+
+### Q23. Scenario: Production CPU and Memory Increase
+
+**Question:**
+
+The application team requires more CPU and memory for an existing production workload. How would you handle the change?
+
+**Answer:**
+
+I first check current CPU and memory utilization and identify the current shape. If it is a Flex Shape, I verify the required OCPU and memory 
+increase.
+
+Before making the change, I verify **IAM permissions, service limits, backups, and downtime requirements**. If the instance needs to be stopped, I 
+coordinate a maintenance window. After the change, I verify the instance and application.
+
+
+
+### Q24. If I increase OCPU, will the application automatically use the additional CPU?
+
+**Answer:**
 
 The Compute resource becomes available, but application and OS-level behavior should be verified after the change.
 
-### Q: Why do you check df -Th before storage extension?
+### Q25. Why do you check df -Th before storage extension?
+
+**Answer:**
 
 To identify the filesystem type because the filesystem extension procedure depends on the filesystem.
 
-### Q: Why do you check pvs, vgs and lvs?
+### Q26. Why do you check pvs, vgs, and lvs?
 
-To determine whether LVM is being used and understand the relationship between the physical volume, volume group and logical volume.
+**Answer:**
 
-### Q: Why do you take a backup before resizing?
+To determine whether LVM is being used and understand the relationship between the **Physical Volume, Volume Group, and Logical Volume**.
+
+### Q27. Why do you take a backup before resizing?
+
+**Answer:**
 
 To reduce the risk of data loss and provide a recovery option if the change causes an issue.
 
-### Q: What if the required OCPU is not available?
+### Q28. What if the required OCPU is not available?
+
+**Answer:**
 
 I check the tenancy's OCPU service limits and available capacity. If the required limit is not available, I address the limit before proceeding.
 
+### Q29. Does changing an Instance Configuration automatically update an existing running instance?
+
+**Answer:**
+
+No. The Instance Configuration is a reusable template. Changes made to it are used for new instances or Instance Pools; existing running instances 
+do not automatically inherit the updated configuration.
+
+### Q30. What is your general pre-change checklist for an OCI Compute configuration change?
+
+**Answer:**
+
+Before making any Compute configuration change, I first verify that I have the required **IAM permissions** and take the necessary **backups**. 
+Then I check the current **CPU, memory, and disk utilization** to understand the resource requirement.
+
+If the change involves compute resources, I verify **shape compatibility** and available **OCI service limits**. If storage is involved, I check 
+the **filesystem and LVM configuration**. Finally, I determine whether the change requires **downtime** and plan a maintenance window if needed.
 
 
-## 15. Quick Revision
+
+After completing the change, I verify the **instance status and application availability**.
+
+I verify:
+
+```
+IAM Permissions → Backup → Current Resource Usage → Shape Compatibility → Filesystem/LVM → Service Limits → Downtime
+
+```
+
+## 12. Quick Revision
 
 **Instance Configuration**
 
