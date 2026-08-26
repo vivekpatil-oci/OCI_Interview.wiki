@@ -263,84 +263,313 @@ Verify that the **latest key version** is available and its status is **Enabled.
 
 The same **key resource** now contains a **new key version**, while the previous version remains available for handling existing encrypted data.
 
-## Real-Time Scenario – Security Team Requests Key Rotation
+## Interview Question & Scenario 
 
-**Scenario**
+### Q1. What is Key Rotation in OCI Vault?
 
-The security team asks me to rotate an encryption key because the key has been used for a long period.
+**Answer:**
 
-**Approach**
+Key Rotation means creating a new version of an existing encryption key while keeping the same key resource active. The previous key versions are 
+maintained for handling existing encrypted data.
 
-I verify the existing **Master Encryption Key**, perform the **key rotation**, and verify that the **new key version is enabled.**
+### Q2. Why do organizations rotate encryption keys
 
-**Interview Answer**
+**Answer:**
 
-I would rotate the existing encryption key by creating a **new key version** while keeping the same key resource. I would then verify that the 
-**latest version is enabled** and that existing encrypted data can continue to be handled using the previous version.
+Key rotation is used to improve security, reduce long-term key exposure, protect against compromised keys, and meet security and compliance 
+requirements.
 
-## Real-Time Scenario – Compromised Key
+### Q3. What happens when a key is rotated?
 
-**Scenario**
+**Answer:**
 
-The security team suspects that an encryption key may have been compromised.
+OCI creates a new key version, and the newest version becomes active. Older key versions remain available for decrypting existing encrypted data.
 
-**Approach**
+### Q4. Does key rotation delete the old key?
 
-I follow the organization's **key rotation process**, create a **new key version**, verify that the new version is active, and ensure that 
-applications and OCI resources continue to work as expected.
+**Answer:**
 
-**Interview Answer**
+No. Key rotation creates a new version of the same key resource. The previous key version remains available so that existing encrypted data can 
+continue to be handled.
 
-If a key is suspected to be compromised, I would follow the security team's rotation procedure and create a **new key version**. I would verify 
-the new version and monitor the dependent resources for any issues.
+### Q5. What happens to new data after key rotation?
 
-## Troubleshooting – Key Rotation
+**Answer:**
 
-### Key Rotation Fails
+New encryption operations use the latest key version.
 
-I check the **Vault**, selected **Master Encryption Key, key state**, required **permissions**, and the error displayed during rotation.
+### Q6. What happens to existing encrypted data after key rotation?
 
-### New Key Version is Not Available
+**Answer:**
 
-I verify the **key status**, refresh the key details, and check whether the rotation operation completed successfully.
+Existing encrypted data continues to use the previous key version for decryption.
 
-### New Key Version is Not Enabled
 
-I verify the **key version status** and confirm that the newly created version has reached the expected **Enabled** state.
 
-### Application Has an Issue After Rotation
+### Q7. What is the key versioning concept in OCI Vault?
 
-I verify which **key version** the application or OCI resource is using, check the **key configuration**, and verify the required **IAM permissions.**
+**Answer:**
 
-### Existing Data Cannot Be Decrypted
+OCI Vault maintains multiple versions of the same key resource. During rotation, a new version is created instead of replacing the existing key. 
+New encryption uses the latest version, while older versions remain available for existing encrypted data.
 
-I verify whether the required **previous key version** is still available and check the resource's **key configuration and permissions.**
+### Q8. What is the difference between Key Rotation and New Key Creation?
 
-## Interview Cross Questions
+**Answer:**
 
-### Q: What is key rotation?
+Key Rotation creates a new version of the same key resource, while New Key Creation creates a completely separate key resource.
 
-Key rotation means creating a **new version of an existing encryption key** while keeping the same key resource.
+Key rotation is generally used for regular security updates, while a new key may be created for a new workload or separate requirement.
 
-### Q: Does key rotation delete the old key?
+### Q9. What are the types of Key Rotation?
 
-No. The previous **key version remains available** so that existing encrypted data can continue to be handled.
+**Answer:**
 
-### Q: What happens to new data after rotation?
+The document covers:
 
-New encryption operations use the **latest key version.**
+•	Manual Key Rotation — performed manually by an administrator.
 
-### Q: What happens to existing encrypted data?
+•	Automatic Key Rotation — performed automatically according to a configured schedule.
 
-Existing encrypted data continues to use the **previous key version for decryption.**
+### Q10. What is Manual Key Rotation?
 
-### Q: What is the difference between key rotation and creating a new key?
+**Answer:**
 
-Key rotation creates a **new version of the same key resource**, while creating a new key creates a **completely separate key resource.**
+In manual rotation, the administrator opens the Vault, selects the required Master Encryption Key, and creates a new key version.
 
-### Q: Why do organizations rotate keys?
+### Q11. What is Automatic Key Rotation?
 
-To **reduce long-term key exposure**, improve security, protect against compromised keys, and meet **security and compliance requirements.**
+
+**Answer:**
+
+Automatic rotation creates a new key version automatically based on a configured schedule, reducing the need for manual intervention.
+
+### Q12. What are the advantages of Automatic Key Rotation?
+
+**Answer:**
+
+It reduces manual effort, improves consistency, helps with compliance, and supports better security practices.
+
+### Q13. What factors determine the key rotation frequency?
+
+**Answer:**
+
+The rotation period depends on the organization's security policy and compliance requirements. Examples may include 30, 60, 90, 180 days, or 
+annually.
+
+
+
+### Q14. How would you manually rotate a key in OCI Vault?
+
+**Answer:**
+
+I would:
+
+1.	Open the required Vault.
+
+2.	Go to Master Encryption Keys.
+
+3.	Select the required key.
+
+4.	Click the three dots (…) next to the key.
+
+5.	Select Rotate Key.
+
+6.	Confirm the rotation.
+
+7.	Verify that the new key version is created and Enabled.
+
+### Q15. How do you verify that key rotation was successful?
+
+**Answer:**
+
+I verify that a new key version has been created and that its status is Enabled. I also verify that the previous version remains available for 
+existing encrypted data.
+
+
+### Q16. What is the impact of key rotation on existing and new data?
+
+**Answer:**
+
+Key rotation does not normally replace the old key version. New encryption operations use the latest key version, while existing encrypted data 
+continues to rely on the previous key version for decryption.
+
+This allows key rotation without requiring all existing encrypted data to be immediately re-encrypted.
+
+### Q17. Does key rotation require application downtime?
+
+**Answer:**
+
+The document describes key versioning as maintaining compatibility so that existing encrypted data can continue to be handled using previous 
+versions. Therefore, key rotation is designed to avoid unnecessary application downtime, although dependent applications and resources should 
+still be verified after rotation.
+
+### Q18. Why is key versioning important?
+
+**Answer:**
+
+Key versioning allows OCI to maintain old and new key versions under the same key resource. This allows new encryption operations to use the 
+latest version while existing encrypted data can continue to use previous versions for decryption.
+
+### Q19. When would you create a completely new key instead of rotating an existing key?
+
+**Answer:**
+
+I would create a new key when I need a completely separate key resource, such as for a new workload or a different security requirement. If I only 
+need a regular security update to an existing key, I would use key rotation.
+
+
+
+### Q20. Scenario: Security Team Requests Key Rotation
+
+**Question:**
+
+The security team asks you to rotate an encryption key because it has been used for a long period. How would you approach it?
+
+**Answer:**
+
+I would verify the existing Master Encryption Key, perform the key rotation, and verify that the new key version is created and Enabled.
+
+I would also confirm that the previous key version remains available so that existing encrypted data can continue to be handled.
+
+### Q21. Scenario: Key Is Suspected to Be Compromised
+
+**Question:**
+
+The security team suspects that an encryption key may have been compromised. What would you do?
+
+**Answer:**
+
+I would follow the organization's security and key-rotation procedure, create a new key version, verify that the new version is active, and 
+monitor the dependent applications and OCI resources for any issues.
+
+### Q22. Scenario: Key Rotation Fails
+
+**Question:**
+
+A key rotation operation fails. How would you troubleshoot it?
+
+**Answer:**
+
+I would check the Vault, selected Master Encryption Key, key state, required permissions, and the error displayed during the rotation operation.
+
+### Q23. Scenario: New Key Version Is Not Available
+
+**Question:**
+
+You performed key rotation, but the new key version is not visible. What would you check?
+
+**Answer:**
+
+I would verify the key status, refresh the key details, and confirm whether the rotation operation completed successfully.
+
+### Q24. Scenario: New Key Version Is Not Enabled
+
+**Question:**
+
+The new key version was created, but it is not in the Enabled state. What would you check?
+
+**Answer:**
+
+I would verify the key version status and confirm whether the newly created version has reached the expected Enabled state before relying on it 
+for new encryption operations.
+
+### Q25. Scenario: Application Has an Issue After Rotation
+
+**Question:**
+
+An application starts experiencing issues after key rotation. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify which key version the application or OCI resource is using. Then I would check the key configuration and required IAM permissions 
+to determine whether the application is able to use the expected key version.
+
+### Q26. Scenario: Existing Data Cannot Be Decrypted
+
+**Question:**
+
+Existing encrypted data cannot be decrypted after key rotation. What would you check?
+
+**Answer:**
+
+I would verify whether the required previous key version is still available. Then I would check the resource's key configuration and required 
+permissions to confirm that the application or resource can access the required key version.
+
+
+
+### Q27. What is your general troubleshooting approach for OCI Vault key rotation?
+
+**Answer:**
+
+I would troubleshoot the rotation process layer by layer. First, I verify the Vault and Master Encryption Key, then check the key state and 
+required permissions. If the rotation operation fails, I review the displayed error.
+
+After rotation, I verify that the new key version exists and is Enabled. If dependent applications have issues, I verify the key version being 
+used, key configuration, and IAM permissions.
+
+Vault → Master Encryption Key → Key State → IAM Permissions → Rotation Operation → New Key Version → Key Version Status → Dependent 
+Resource/Application.
+
+### Q28. What would you verify after every production key rotation?
+
+**Answer:**
+
+I would verify:
+
+New Key Version Created → Version Enabled → Previous Version Available → Key Configuration → Dependent Application/OCI Resource
+
+This confirms that the new version is ready while existing encrypted data can still be handled using the previous version.
+
+
+
+### Q29. Does key rotation create a new key resource?
+
+**Answer:**
+
+No. Key rotation creates a new version of the existing key resource.
+
+### Q30. Can multiple key versions exist under the same key resource?
+
+**Answer:**
+
+Yes. OCI Vault maintains multiple key versions under the same master key resource.
+
+### Q31. Which key version is used for new encryption?
+
+**Answer:**
+
+The latest key version is used for new encryption operations.
+
+### Q32. Which key version is used for existing encrypted data?
+
+**Answer:**
+
+Existing encrypted data continues to use the previous key version for decryption.
+
+### Q33. Does key rotation mean re-encrypting all existing data?
+
+**Answer:**
+
+Not necessarily. The document describes key versioning where new encryption uses the latest version while existing encrypted data continues to use 
+previous versions for decryption.
+
+### Q34. What is the key difference between Key Rotation and New Key Creation?
+
+**Answer:**
+
+Key Rotation → New version of the same key resource
+
+New Key Creation → Completely separate key resource
+
+### Q35. How would you explain Key Rotation in a 3.5-year experience interview?
+
+**Answer:**
+
+Key rotation means creating a new version of an existing encryption key while keeping the same key resource. After rotation, new encryption 
+operations use the latest key version, while previous key versions remain available to handle existing encrypted data.
+
+I would also verify the new version is Enabled and monitor dependent resources after the rotation.
 
 
 
