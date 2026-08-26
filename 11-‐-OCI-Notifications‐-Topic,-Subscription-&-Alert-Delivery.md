@@ -372,204 +372,324 @@ This is the main **Publish/Subscribe** model used by OCI Notifications.
 
 
 
-## 17. Troubleshooting
+## 17. Interview Questions and Scenarios
 
-### Scenario 1: Subscription is Pending
+### Q1. What is OCI Notifications?
 
-If the subscription is in **Pending** state, I would check whether the confirmation email has been received and whether the subscription has been 
-confirmed. If the email is not confirmed, I would open the confirmation email and click the confirmation link, then verify the subscription status 
-again.
+**Answer:**
 
+OCI Notifications is a managed **Publish/Subscribe service** used to deliver messages and alerts to configured subscribers.
 
+### Q2. What is a Topic in OCI Notifications?
 
-### Scenario 2: Subscription is Active but Email Notification is Not Received
+**Answer:**
 
-If the subscription is **Active** but the email notification is not received, I would verify the **subscription status, Topic configuration, alarm 
-configuration, selected notification Topic, email endpoint, and alarm state.**
+A Topic is a logical communication channel where publishers send messages and from which messages are distributed to configured subscriptions.
 
-I would mainly check whether the alarm is publishing the message to the same Topic where the email subscription is configured.
+### Q3. What is a Subscription?
 
-A possible issue could be that the alarm is configured with a different Topic or the alarm condition has not actually been triggered.
+**Answer:**
 
+A Subscription defines where messages published to a Topic should be delivered. The destination is called an endpoint.
 
+### Q4. What is an Endpoint?
 
-### Scenario 3: Alarm is FIRING but No Email is Received
+**Answer:**
 
-If the alarm is **FIRING** but no email is received, I would verify the complete notification flow:
+An Endpoint is the actual destination associated with a subscription, such as an email address.
 
-```
-Alarm → Topic → Subscription → Endpoint
-```
+### Q5. What is a Publisher?
 
-I would check the **alarm configuration, notification Topic, Topic name, subscription status, email endpoint, and subscription confirmation.**
+**Answer:**
 
-The main purpose is to identify where the notification flow is breaking. If the alarm is already FIRING, I would focus more on the **notification configuration and delivery path.**
+A Publisher is the source that publishes a message to a Topic. For example, an OCI Monitoring Alarm or OCI Event can act as a publisher.
 
-### Scenario 4: Topic Exists but No Notification is Received
+### Q6. What is a Subscriber?
 
-If the Topic exists but notifications are not being received, I would verify whether a **subscription exists,** whether it is **active**, whether 
-the **endpoint is correct**, and whether the **publisher is configured to use the correct Topic.**
+**Answer:**
 
-A Topic alone does not deliver notifications. There must be a configured publisher and an active subscription.
+A Subscriber is the configured destination that receives messages through a subscription.
 
-### Scenario 5: Wrong Email Address Configured
+### Q7. What is the basic OCI Notifications flow?
 
-If the notification is being sent but the intended recipient is not receiving it, I would check the **email endpoint configured in the 
-subscription.**
+**Answer:**
 
-I would verify that the email address is correct. If the wrong endpoint is configured, I would correct the subscription configuration and verify 
-the notification again.
-
-
-
-## 22. Troubleshooting Summary
-
-**When a notification is not received, think about the complete flow:**
+**The basic flow is:**
 
 ```
 Publisher → Topic → Subscription → Endpoint
 ```
 
-**Ask:**
+**For example:**
 
-**Publisher**
+```
+Monitoring Alarm → Topic → Email Subscription → Email
+```
 
-Is the alarm/event actually generating a message?
+### Q8. What is the difference between a Topic and a Subscription?
 
-**Topic**
+**Answer:**
 
-Is the publisher configured to use the correct Topic?
-
-**Subscription**
-
-Does the Topic have an active subscription?
-
-**Endpoint**
-
-Is the endpoint correct and confirmed?
-
-This approach helps identify exactly where the notification flow is failing.
+A **Topic** is the communication channel where messages are published, while a **Subscription** defines where those messages should be delivered.
 
 
 
-## 23. Interview Questions and Answers
+### Q9. Does creating a Topic automatically send notifications?
 
-### Q1. What is OCI Notifications?
+**Answer:**
 
-OCI Notifications is a managed Publish/Subscribe service used to send messages and alerts to configured subscribers.
-
-
-
-### Q2. What is a Topic?
-
-A Topic is a logical communication channel where publishers send messages and subscribers receive them through subscriptions.
-
-
-
-### Q3. What is a Subscription?
-
-A Subscription defines the destination where messages published to a Topic should be delivered.
-
-
-
-### Q4. What is an Endpoint?
-
-An Endpoint is the destination associated with a subscription.
-
-For an email subscription, the endpoint is the configured email address.
-
-
-
-### Q5. What is the difference between Topic and Subscription?
-
-A Topic is the communication channel, while a Subscription defines where messages from that Topic should be delivered.
-
-
-
-### Q6. Does creating a Topic automatically send notifications?
-
-No.
-
-A publisher must publish a message to the Topic, and the Topic must have an appropriate subscription for message delivery.
-
-
-
-### Q7. What can act as a publisher?
-
-Services such as OCI Monitoring Alarm or OCI Events can publish messages to a Topic.
-
-
-
-### Q8. What happens when an Email subscription is created?
-
-The subscription can initially remain in a pending state. The recipient needs to confirm the subscription through the confirmation email before it 
-becomes usable for notification delivery.
-
-
-
-### Q9. How does an OCI Monitoring Alarm send an email notification?
-
-The alarm publishes a message to a configured Notification Topic. The Topic then sends the message to the active email subscription, which 
-delivers it to the configured email endpoint.
+No. A Topic only acts as the communication channel. A publisher must publish a message to it, and an active subscription must be configured for 
+delivery.
 
 ### Q10. Can one Topic have multiple subscriptions?
 
-Yes.
+**Answer:**
 
-A Topic can be used to distribute messages to multiple configured subscriptions.
+Yes. A Topic can distribute the same message to multiple configured subscriptions.
 
+### Q11. Can multiple alarms use the same Topic?
 
-
-## 24. Follow-up / Cross Questions
-
-### Q: If the alarm is FIRING but the email is not received, what will you check?
-
-I will check the complete notification path: Alarm → Topic → Subscription → Endpoint. I will verify that the alarm is using the correct Topic, the 
-subscription is active, and the email endpoint is correct and confirmed.
-
-### Q: Topic is created but no notification is coming. Why?
-
-A Topic only acts as the communication channel. We also need a configured publisher and an active subscription.
-
-### Q: Subscription is Pending. What does it mean?
-
-It generally means the email subscription has not yet been confirmed by the recipient.
-
-### Q: Can multiple alarms use the same Topic?
+**Answer:**
 
 Yes. Multiple notification sources can use the same Topic when they have a common notification requirement.
 
-### Q: Why would you use separate Topics?
+### Q12. Why would you use separate Topics?
 
-We can use separate Topics to logically separate different types of notifications, such as:
+**Answer:**
 
-•	Network alerts
+I would use separate Topics to logically separate notification categories such as Network, Compute, Database, or Security alerts. This makes 
+notification management easier.
 
-•	Compute alerts
+### Q13. What happens when an Email Subscription is created?
 
-•	Database alerts
+**Answer:**
 
-•	Security alerts
+The subscription can initially remain in a **Pending** state. The recipient needs to confirm the subscription through the confirmation email 
+before it becomes usable for notification delivery.
 
-This makes notification management easier.
+### Q14. Why is email subscription confirmation required?
+
+**Answer:**
+
+It confirms that the recipient wants to receive notifications from the Topic. Creating the subscription alone does not make email delivery 
+immediately active.
+
+### Q15. How does a Monitoring Alarm send an email notification?
+
+**Answer:**
+
+The Monitoring Alarm publishes a message to the configured Topic. The Topic distributes it to the active Email Subscription, which delivers it to 
+the configured email endpoint.
+
+### Q16. What are common use cases for OCI Notifications?
+
+**Answer:**
+
+Common use cases include monitoring alerts, infrastructure changes, and automation workflows. For example, high CPU utilization, resource changes, 
+or security-related events can trigger notifications.
 
 
 
-## 25. Real-Time Interview Scenario
+### Q17. An alarm is FIRING, but the email notification is not received. How would you troubleshoot it?
 
-**Scenario**
+**Answer:**
 
-"Suppose the CPU alarm is showing FIRING, but the application support team has not received an email. How will you troubleshoot?"
+I would check the complete notification path:
 
-**Answer**
+```
+Alarm → Topic → Subscription → Endpoint
+```
 
-"I will first verify that the alarm is actually in the **FIRING** state and is configured with the correct **Notification Topic**. Then I will 
-check whether the Topic has an **active Subscription** and whether the **email endpoint** is correct and confirmed. I will then verify the 
-complete notification flow from **Alarm → Topic → Subscription → Endpoint** to identify where the message delivery is failing."
+I would verify the alarm's selected Topic, subscription status, email endpoint, and confirmation status. Since the alarm is already FIRING, I 
+would focus mainly on the notification configuration and delivery path.
+
+### Q18. A Subscription is Active, but no notification is received. What would you check?
+
+**Answer:**
+
+I would verify the subscription status, Topic configuration, alarm configuration, selected Topic, endpoint, and alarm state. I would also confirm 
+that the alarm is publishing to the same Topic where the subscription is configured.
+
+### Q19. A Topic exists, but no notification is being received. What could be wrong?
+
+**Answer:**
+
+A Topic alone does not deliver notifications. I would verify that a publisher is configured to use the correct Topic and that an active 
+subscription with the correct endpoint exists.
+
+### Q20. A subscription is in Pending state. How would you troubleshoot it?
+
+**Answer:**
+
+I would check whether the confirmation email was received. If it is available, I would confirm the subscription and then verify that the 
+subscription status changes to the appropriate active state.
+
+### Q21. What would you check if the notification is going to the wrong email address?
+
+**Answer:**
+
+I would verify the email endpoint configured in the subscription. If the endpoint is incorrect, I would correct the subscription configuration and 
+retest notification delivery.
+
+### Q22. How would you troubleshoot a notification issue without immediately changing the configuration?
+
+**Answer:**
+
+I would first trace the notification flow from **Publisher** **→** **Topic** **→** **Subscription** **→** **Endpoint** and identify the exact 
+layer where delivery is failing. Then I would make the minimum required change and retest.
+
+### Q23. How would you design notification Topics for a production environment?
+
+**Answer:**
+
+I would group notifications logically based on operational requirements. For example, I could have separate Topics for Network, Compute, Database, 
+and Security alerts. If multiple teams need the same alert, I could use multiple subscriptions under the appropriate Topic.
+
+### Q24. What would you do if multiple teams need to receive the same alarm?
+
+**Answer:**
+
+I would use a common Topic and configure multiple appropriate subscriptions so the same published message can be delivered to the required 
+destinations.
 
 
 
-## 26. Quick Revision
+### Q25. Scenario: CPU Alarm Is FIRING but Email Is Not Received
+
+**Question:**
+
+A production Compute Instance has high CPU utilization. The OCI Monitoring Alarm is showing **FIRING**, but the support team has not received an 
+email. How would you troubleshoot?
+
+**Answer:**
+
+I would first verify that the alarm is configured with the correct Notification Topic. Then I would check whether the Topic has an active Email 
+Subscription and whether the email endpoint is correct and confirmed.
+
+I would trace:
+
+```
+Alarm → Topic → Subscription → Email Endpoint
+```
+
+This helps identify exactly where the notification delivery is failing.
+
+### Q26. Scenario: Subscription Is Pending
+
+**Question:**
+
+You created an Email Subscription, but its status remains Pending. What would you do?
+
+**Answer:**
+
+I would check the configured email inbox for the OCI subscription confirmation email. I would confirm the subscription and then verify its status 
+in the OCI Console.
+
+### Q27. Scenario: Wrong Topic Configured
+
+**Question:**
+
+The alarm is FIRING and the subscription is Active, but no email is received. You discover that the alarm is configured with a different Topic. 
+What is the RCA?
+
+**Answer:**
+
+The alarm is publishing to a Topic that does not have the expected Email Subscription. I would correct the alarm's Notification Topic to the 
+intended Topic and retest the notification flow.
+
+### Q28. Scenario: Multiple Notification Requirements
+
+**Question:**
+
+
+A production environment needs separate notifications for Network, Compute, Database, and Security alerts. How would you design it?
+
+**Answer:**
+
+I would logically separate the notification channels using appropriate Topics, for example:
+
+**Network Topic**
+
+**Compute Topic**
+
+**Database Topic**
+
+**Security Topic**
+
+Then I would configure the required subscriptions for each Topic based on the teams that need those notifications.
+
+### Q29. Scenario: Topic Exists but No Alert Is Delivered
+
+**Question:**
+
+The Topic exists and the application team assumes notifications should work, but nothing is being delivered. What would you explain?
+
+**Answer:**
+
+I would explain that a Topic by itself does not generate or deliver notifications. We need a **publisher** to publish a message and an **active** 
+**subscription** to define the delivery destination.
+
+### Q30. Scenario: Notification Stops Working After a Configuration Change
+
+**Question:**
+
+Notifications were working earlier, but after a monitoring configuration change they stopped. How would you approach the RCA?
+
+**Answer:**
+
+I would compare the current configuration with the previous working configuration. I would verify the alarm condition, selected Topic, 
+subscription status, and endpoint. I would identify the configuration change that broke the notification path and correct only the affected 
+component.
+
+
+
+Cross Questions
+
+### Q31. If the alarm is FIRING, does it guarantee that an email will be received?
+
+**Answer:**
+
+No. FIRING confirms that the alarm condition has been triggered, but notification delivery still depends on the correct Topic, active 
+Subscription, and valid endpoint.
+
+### Q32. If a Topic exists, does it mean notification delivery is configured?
+
+**Answer:**
+
+No. A Topic is only the communication channel. We also need a publisher and an appropriate active subscription.
+
+### Q33. What is the most important troubleshooting model for OCI Notifications?
+
+**Answer:**
+
+I use:
+
+```
+Publisher → Topic → Subscription → Endpoint
+```
+
+I identify which component in this chain is failing and troubleshoot that layer first.
+
+### Q34. Why is the Topic important in a production notification design?
+
+**Answer:**
+
+The Topic provides a central communication channel between notification publishers and subscribers. It also allows the same message to be 
+distributed to multiple subscriptions when required.
+
+### Q35. How would you explain OCI Notifications in a real interview?
+
+**Answer:**
+
+OCI Notifications is a managed Publish/Subscribe service used for alerts and messages. A publisher such as a Monitoring Alarm publishes a message 
+to a Topic, and the Topic distributes it through configured subscriptions to endpoints such as email. For troubleshooting, I follow the complete 
+**Publisher** **→** **Topic** **→** **Subscription** **→** **Endpoint** flow.
+
+
+
+
+
+## 18. Quick Revision
 
 **Core Flow**
 
@@ -605,7 +725,7 @@ Monitoring Alarm → Topic → Email Subscription → Email
 
 
 
-## 27. 30-Second Interview Answer
+## 19. 30-Second Interview Answer
 
 "OCI Notifications is a managed **Publish/Subscribe service** used to deliver alerts and messages. A **Publisher**, such as a Monitoring Alarm or 
 Event, publishes a message to a **Topic**. The Topic acts as a communication channel, and the configured **Subscription** defines where the message should be delivered, such as an **Email endpoint**. For troubleshooting, I check the complete flow from **Publisher → Topic → Subscription → Endpoint**, including the **alarm configuration, Topic, subscription status, and endpoint confirmation.**"
