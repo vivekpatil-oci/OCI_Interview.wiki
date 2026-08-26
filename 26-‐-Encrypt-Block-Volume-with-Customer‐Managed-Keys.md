@@ -79,50 +79,199 @@ Click **Assign.**
 
 The **customer-managed encryption key is successfully assigned to the Block Volume.**
 
-## Real-Time Scenario – Sensitive Block Volume Data
+## Interview Question & Answer 
 
-**Scenario**
 
-An application stores sensitive data in a Block Volume and the security team requires the volume to use a **customer-managed encryption key.**
+### Q1. What is Customer-Managed Encryption for a Block Volume?
 
-**Approach**
+**Answer:**
 
-I open the **Block Volume**, go to the **Encryption Key** option, select the required **Vault and Master Encryption Key**, and assign it to the 
-volume.
+Customer-managed encryption means protecting an OCI Block Volume using an encryption key that is **created and controlled by the customer through 
+OCI Vault**, instead of using Oracle-managed keys.
 
-**Interview Answer**
+### Q2. Why would you use a Customer-Managed Key for a Block Volume?
 
-"If a Block Volume contains sensitive data and customer-managed encryption is required, I assign the required **Vault Master Encryption Key** to 
-the Block Volume."
+**Answer:**
 
-## Troubleshooting
+I would use it when the organization requires greater **control over encryption keys, security, compliance, and centralized key management** 
+through OCI Vault.
 
-**Encryption Key Assignment Fails**
+### Q3. What are the main benefits of Customer-Managed Encryption?
 
-I check the selected **Vault, Master Encryption Key, key status**, and the permissions required to use the key.
+**Answer:**
 
-**Master Encryption Key is Not Available**
+The main benefits are **customer control, better security and compliance, key rotation support, centralized key management, and secure storage 
+protection**.
 
-I verify the selected **Vault**, key availability, and whether the key is in the required state.
+### Q4. Where is the Customer-Managed Encryption Key stored?
 
-**Key Assignment is Not Successful**
+**Answer:**
 
-I verify the **Block Volume configuration, Vault key**, and required **IAM permissions.**
+The encryption key is managed through **OCI Vault**.
 
-## Interview Cross Question
+### Q5. What is the difference between Oracle-Managed and Customer-Managed encryption?
 
-### Q: Why would you use a customer-managed key instead of an Oracle-managed key?
+**Answer:**
 
-"Customer-managed keys provide greater control over encryption key management, which can be required for security, compliance, and organizational 
-policies."
+With **Oracle-managed keys**, OCI manages the encryption key. With **customer-managed keys**, the customer controls the key through OCI Vault.
 
-### Q: Where is the customer-managed encryption key stored?
+### Q6. What is the basic encryption flow for a Block Volume using a Customer-Managed Key?
 
-"The encryption key is managed through OCI Vault."
+**Answer:**
 
-### Q: What is the main difference between Oracle-managed and customer-managed encryption?
+The Block Volume is associated with a customer-managed encryption key that is managed through OCI Vault.
 
-"Oracle-managed keys are managed by OCI, while customer-managed keys are controlled by the customer through OCI Vault."
+```
+OCI Compute Instance → Block Volume → Customer-Managed Encryption → OCI Vault → Customer-Managed Encryption Key.
+```
+
+### Q7. How do you assign a Customer-Managed Key to an existing Block Volume?
+
+**Answer:**
+
+I go to:
+
+```
+Storage → Block Storage → Block Volumes
+```
+
+Then I select the required Block Volume, open the **Encryption Key** option, click **Assign**, select the required **Vault and Master Encryption 
+Key**, and click **Assign**.
+
+### Q8. What do you select while assigning the Master Encryption Key?
+
+**Answer:**
+
+I select the required:
+
+```
+•	Vault
+
+•	Master Encryption Key
+```
+
+### Q9. What happens after successfully assigning the Customer-Managed Key?
+
+**Answer:**
+
+The selected customer-managed encryption key is assigned to the Block Volume, and OCI uses the Vault key when the Block Volume is accessed.
+
+### Q10. When would you choose Customer-Managed Encryption for a Block Volume?
+
+**Answer:**
+
+I would choose it when the workload contains **sensitive data** and the organization requires customer control over encryption key management for 
+security, compliance, or organizational policies.
+
+### Q11. What would you check if Customer-Managed Key assignment fails?
+
+**Answer:**
+
+I would verify the **selected Vault, Master Encryption Key, key status, and the permissions required to use the key**.
+
+### Q12. What would you check if the Master Encryption Key is not available?
+
+**Answer:**
+
+I would verify the selected **Vault, key availability, and whether the key is in the required state**.
+
+### Q13. What would you check if the key assignment is not successful?
+
+**Answer:**
+
+I would verify the **Block Volume configuration, Vault key, and required IAM permissions**.
+
+### Q14. Scenario: Sensitive Block Volume Data
+
+**Question:**
+
+An application stores sensitive data in a Block Volume and the security team requires the volume to use a Customer-Managed Encryption Key. How 
+would you approach it?
+
+**Answer:**
+
+I would open the **Block Volume**, go to the **Encryption Key** option, select the required **Vault and Master Encryption Key**, and assign it to 
+the volume.
+
+### Q15. Scenario: Encryption Key Assignment Fails
+
+**Question:**
+
+You try to assign a Customer-Managed Key to a Block Volume, but the operation fails. How would you troubleshoot it?
+
+**Answer:**
+
+I would check the **selected Vault, Master Encryption Key, key status, and required permissions** to use the key.
+
+### Q16. Scenario: Master Encryption Key Is Not Available
+
+**Question:**
+
+The required Master Encryption Key is not available for selection. What would you check?
+
+**Answer:**
+
+I would verify the **selected Vault, key availability, and key state** to ensure that the required key is available in the expected state.
+
+### Q17. Scenario: Key Assignment Is Not Successful
+
+**Question:**
+
+The key appears to be selected, but the Block Volume encryption configuration is not successful. What would you check?
+
+**Answer:**
+
+I would verify the **Block Volume configuration, Vault key, and IAM permissions** required for the operation.
+
+### Q18. What is your general troubleshooting approach for Block Volume Customer-Managed Encryption?
+
+**Answer:**
+
+I would troubleshoot the configuration layer by layer. First, I verify the **Block Volume configuration**, then the selected **Vault and Master 
+Encryption Key**. After that, I check the **key status and required IAM permissions**.
+
+```
+Block Volume → Vault → Master Encryption Key → Key Status → IAM Permissions → Encryption Key Assignment
+```
+
+This helps me identify whether the issue is related to the **volume configuration, Vault key, key state, or permissions**.
+
+### Q19. Why would you use a Customer-Managed Key instead of an Oracle-Managed Key?
+
+**Answer:**
+
+Customer-managed keys provide greater control over encryption key management, which can be required for **security, compliance, and organizational 
+policies**.
+
+### Q20. Does Customer-Managed Encryption mean the key is stored inside the Block Volume?
+
+**Answer:**
+
+No. The encryption key is managed through **OCI Vault**, while the Block Volume uses that key for its encryption configuration.
+
+### Q21. What is the main advantage of Customer-Managed Encryption?
+
+**Answer:**
+
+The main advantage is **greater customer control over encryption and key management**.
+
+### Q22. Does Customer-Managed Encryption support key rotation?
+
+**Answer:**
+
+Yes. The document identifies **key rotation support** as one of the benefits of customer-managed encryption.
+
+### Q23. How would you explain Customer-Managed Block Volume Encryption in a 3.5-year experience interview?
+
+**Answer:**
+
+If a Block Volume contains sensitive data and the organization requires customer-controlled encryption, I would use a **Customer-Managed 
+Encryption Key from OCI Vault**. I would select the required Vault and Master Encryption Key from the Block Volume's Encryption Key option and 
+assign it.
+
+If the assignment fails, I would troubleshoot the **Vault, Master Encryption Key, key status, Block Volume configuration, and IAM permissions**.
+
+
 
 ## Quick Revision
 
