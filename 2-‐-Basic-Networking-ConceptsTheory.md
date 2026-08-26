@@ -74,7 +74,6 @@ UDP is a **connectionless transport protocol** designed for lower overhead and f
 
 
 Feature | TCP | UDP
-
 -- | -- | --
 Connection | Connection-oriented | Connectionless
 Handshake | Three-Way   Handshake | No TCP   handshake
@@ -82,7 +81,7 @@ Reliability | Reliable   delivery | Best-effort   delivery
 Ordering | Ordered   delivery | No guarantee
 Retransmission | Supported | Not provided   at transport level
 Overhead | Higher | Lower
-Common Use | HTTPS, SSH,   FTP | DNS, VoIP,   Streaming
+Common Use | HTTPS, SSH,   FTP | DNS, VoIP,   Streaming |
 
 
 **Q. What is the difference between TCP and UDP?**
