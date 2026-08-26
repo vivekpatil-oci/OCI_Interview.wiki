@@ -575,7 +575,7 @@ I would update the IAM policy only with the minimum required permissions and the
 
 
 
-13. Important Interview Concept
+## Important Interview Concept
 
 Compartment vs IAM Policy
 
