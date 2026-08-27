@@ -236,37 +236,275 @@ I verify the relevant gateway and its routing configuration.
 The important point is that I use the **Path Hop details** to identify exactly where the connectivity path is failing rather than checking every networking component randomly.
 
 
-## Interview Questions
-
-**What is Network Path Analyzer?**
-
-Network Path Analyzer is an OCI networking tool that analyzes connectivity between a source and destination and helps identify whether the traffic 
-is reachable or blocked.
+## Interview Questions & Scenario
 
 
-**How do you use Network Path Analyzer for troubleshooting?**
+### Q1. What is Network Path Analyzer?
 
-I provide the source, destination, protocol and port, run the analysis, and review the reachability, routing and security status. If the connectivity fails, I expand the path-hop details to identify the component causing the issue.
+**Answer:**
 
-**What is the difference between Bi-Directional and Uni-Directional analysis?**
+Network Path Analyzer is an **OCI networking tool used to analyze connectivity between a source and destination**.
 
-Bi-Directional analyzes both forward and return traffic paths, while Uni-Directional analyzes only the forward path.
+It helps determine whether traffic is **reachable or blocked** and identifies the networking components involved in the connectivity path.
 
-**What do you check when the result is Unreachable?**
-
-I first check whether the issue is related to routing or security by reviewing the Routing Status and Security Status. Then I expand the path-hop details and check the specific route table, security rule, gateway or firewall component identified in the path.
-
-**How do you troubleshoot a No Route Found result?**
-
-I verify the source subnet's route table, destination CIDR, next hop, gateway and route table association.
-
-**How do you troubleshoot a Denied result?**
-
-I check the Security List, NSG and firewall rules for the required protocol, source, destination and port.
+It is useful when troubleshooting whether an issue is related to **routing, security rules, gateways, firewall rules, or another network 
+component**.
 
 
 
-## Interview-Ready Explanation
+### Q2. What information do you provide when creating a Path Analysis?
 
-In our OCI environment, when we receive a connectivity issue between two resources, I use Network Path Analyzer to validate the end-to-end connectivity. I specify the source, destination, protocol and required port, and run the analysis. I mainly check the reachability, routing status and security status. If the connection is unreachable, I expand the path-hop details to identify where the traffic is being dropped. If it is a routing issue, I verify the route table, destination CIDR and next hop. If it is a security issue, I check the Security List, NSG or firewall rules. This helps me identify the exact component causing the connectivity issue instead of troubleshooting the entire network manually.
+**Answer:**
+
+I provide the required:
+
+
+
+```
+Name → Compartment → Protocol → Source → Destination → Traffic Direction
+```
+
+For the source and destination, I provide the required IP address and port, or select an appropriate OCI resource.
+
+### Q3. What protocols can you use in Network Path Analyzer?
+
+**Answer:**
+
+Network Path Analyzer supports: **TCP or UDP**
+
+I select the protocol based on the connectivity requirement and specify the appropriate source/destination ports.
+
+
+### Q4. What is the difference between Bi-Directional and Uni-Directional analysis?
+
+**Answer:**
+
+**Bi-Directional →** Analyzes both the **forward and return traffic paths**.
+
+I prefer this when return traffic is also important, such as **SSH, database, or application communication**.
+
+**Uni-Directional →** Analyzes only the **forward traffic path** and can be used for basic reachability testing.
+
+
+### Q5. How do you use Network Path Analyzer for connectivity troubleshooting?
+
+**Answer:**
+
+I first identify the **source and destination**, then select the required **protocol and port**.
+
+After configuring the traffic direction, I run the analysis and review:
+
+**Reachability Status → Routing Status → Security Status → Path Hop Details**
+
+If the connection is unreachable, I expand the path-hop details to identify the **specific component causing the failure**.
+
+
+### Q6. What does Network Path Analyzer evaluate?
+
+**Answer:**
+
+It evaluates the relevant components in the network path, including:
+
+```
+Route Tables → Security Lists → NSGs → Gateways → Firewall Rules → End-to-End Network Path
+```
+
+Gateways can include **Internet Gateway, NAT Gateway, DRG, and LPG**.
+
+
+
+### Q7. What do you check in the Network Path Analyzer result?
+
+**Answer:**
+
+I mainly check three areas:
+
+**1. Reachability Status → Reachable / Unreachable**
+
+**2. Routing Status → Whether traffic is being forwarded**
+
+**3. Security Status → Allowed / Denied**
+
+If the result is unsuccessful, I expand the **Path Hop Details** to identify the exact failing component.
+
+
+### Q8. What would you check if Network Path Analyzer shows "No Route Found"?
+
+**Answer:**
+
+If Network Path Analyzer shows **“No Route Found”**, I would focus on the **routing configuration** because the required route is either missing 
+or not pointing to the correct next hop.
+
+I would verify the routing path:
+
+```
+Source Subnet Route Table → Destination CIDR → Next Hop → Required Gateway → Route Table Association
+```
+
+First, I would confirm that the **correct Route Table is associated with the source subnet**. Then I would verify that the **destination CIDR** is 
+present and that the route points to the **correct next hop or gateway**.
+
+After correcting the routing configuration, I would **run the Path Analysis again** to confirm that the traffic is being forwarded successfully.
+
+This helps me identify whether the issue is caused by a **missing route, incorrect destination CIDR, wrong next hop, gateway configuration, or 
+Route Table association**. 
+
+
+### Q9. What would you check if Network Path Analyzer shows "Denied"?
+
+**Answer:**
+
+If Network Path Analyzer shows **“Denied”**, I would focus on the **security configuration** because the traffic is being blocked by a security 
+control in the network path.
+
+I would verify:
+
+```
+Security List → NSG → Protocol → Source/Destination Ports → Firewall Rules
+```
+
+First, I would check whether the required **Security List and NSG rules** allow the traffic. I would verify the **source, destination, protocol, and port** against the configured rules.
+
+If the OCI security rules are correct, I would then check the applicable **firewall rules** to determine whether the traffic is being blocked at the server or network firewall layer.
+
+After correcting the blocking rule, I would **run the Path Analysis again** to confirm that the traffic is now allowed.
+This helps me identify whether the **Denied** result is caused by a **Security List, NSG, protocol/port configuration, or firewall rule**. 
+
+### Q10. What would you check if the path shows a gateway-related issue?
+
+**Answer:**
+
+I would verify the **relevant gateway and its routing configuration**.
+
+I would check whether the correct gateway is being used and whether the Route Table contains the required route pointing to that gateway.
+
+
+### Q11. Scenario: SSH Connectivity Fails Between Two Servers
+
+**Question:**
+
+SSH connectivity from a Bastion Server to another server is failing. How would you troubleshoot it using Network Path Analyzer?
+
+**Answer:**
+
+I would select the **Bastion Server as the source** and the target server as the destination.
+
+Then I would select:
+
+```
+Protocol → TCP
+
+Destination Port → 22
+```
+
+I would prefer **Bi-Directional analysis** when I also need to validate the return traffic.
+
+After running the analysis, I would check:
+
+```
+Reachability → Routing Status → Security Status → Path Hop Details
+```
+
+If the path is unreachable, I would use the path-hop details to identify whether the issue is with **routing, security, gateway, or firewall 
+configuration**.
+
+### Q12. Scenario: Path Analysis Shows Unreachable
+
+**Question:**
+
+You run a Path Analysis and the result shows Unreachable. What would you do?
+
+**Answer:**
+
+I would first determine whether the failure is related to **routing or security**.
+
+I would check:
+
+
+```
+Routing Status → Security Status → Path Hop Details
+```
+
+If routing shows **No Route Found**, I would check the Route Table, destination CIDR, next hop, gateway, and association.
+
+If security shows **Denied**, I would check the Security List, NSG, protocol, source/destination ports, and firewall rules.
+
+### Q13. Scenario: No Route Found
+
+**Question:**
+
+Network Path Analyzer shows "No Route Found" for the connectivity test. How would you troubleshoot it?
+
+**Answer:**
+
+I would verify the source subnet's routing configuration:
+
+```
+Route Table → Destination CIDR → Next Hop → Gateway → Route Table Association
+```
+
+I would identify the missing or incorrect route and correct the routing configuration before retesting the path.
+
+
+
+### Q14. Scenario: Security Status Shows Denied
+
+**Question:**
+
+Network Path Analyzer shows that the traffic is denied. What would you check?
+
+**Answer:**
+
+I would check the security configuration:
+
+```
+Security List → NSG → Protocol → Source → Destination → Port → Firewall
+```
+
+I would verify that the required traffic is allowed for the correct protocol, source, destination, and port.
+
+### Q15. Why would you prefer Bi-Directional analysis for SSH connectivity?
+
+**Answer:**
+
+SSH communication requires traffic in both directions.
+
+Bi-Directional analysis allows me to validate both the **forward and return traffic paths**, which is useful when troubleshooting SSH connectivity and other two-way communication.
+
+
+
+### Q16. What is the advantage of using Path Hop Details?
+
+**Answer:**
+
+Path Hop Details help me identify the **exact component where the connectivity path is failing**.
+
+Instead of checking every network component manually, I can focus on the specific Route Table, security rule, gateway, or firewall component 
+identified in the path.
+
+### Q17. How is Network Path Analyzer different from Network Visualizer?
+
+**Answer:**
+
+**Network Visualizer →** Used primarily to understand the **network topology and relationships**.
+
+**Network Path Analyzer →** Used to perform **connectivity and path analysis between a source and destination**.
+
+So, I use Network Visualizer to understand the overall architecture and Network Path Analyzer when I need to validate a specific connectivity 
+path.
+
+### Q18. Explain Network Path Analyzer in interview?
+
+**Answer:**
+
+Network Path Analyzer is an OCI networking tool that I use to **validate end-to-end connectivity between a source and destination**.
+When I receive a connectivity issue, I specify the **source, destination, protocol, and required port**, and run the analysis. I mainly check the **Reachability Status, Routing Status, and Security Status**.
+
+If the connection is unreachable, I expand the **Path Hop Details** to identify exactly where the traffic is being dropped.
+
+If it is a routing issue, I verify the **Route Table, destination CIDR, next hop, and gateway**. If it is a security issue, I check the **Security 
+List, NSG, and firewall rules**.
+
+This allows me to identify the **specific component causing the connectivity issue** instead of troubleshooting the entire network manually.
+
 
