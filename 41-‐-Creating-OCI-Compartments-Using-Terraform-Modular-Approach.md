@@ -221,75 +221,222 @@ module network_compartment {
 The **reusable module remains unchanged**; only the input values are changed for each child compartment.
 
 
-## Real-Time Troubleshooting
+## Interview Questions & Scenario
 
-### 1. Module Not Found
+### Q1. What is the Modular Approach for creating OCI Compartments using Terraform?
 
-**Problem**
+**Answer:**
 
-Terraform returns an error that the module cannot be found.
+In a production environment, when we need to create similar OCI resources with consistent configuration, I use a **reusable Terraform module**.
 
-**What I Check**
+For compartments, the common compartment resource configuration is maintained inside a reusable module, while the environment or application-
+specific configuration provides values such as:
 
-I verify:
+**Parent Compartment OCID → Compartment Name → Description → Delete Option**
 
-```
-•	source path
+This avoids duplicating the same Terraform resource definition whenever additional compartments are required.
 
-•	Folder name
 
-•	Directory structure
 
-•	Current working directory
+### Q2. What is the Terraform structure for the compartment modular approach?
 
-•	Whether the module contains the required .tf files
-```
+**Answer:**
 
-Example:
+A typical structure is:
 
 ```
-source = ../terraform_compartment_template
+terraform_project/
+│
+├── terraform_compartment_template/
+│   ├── main.tf
+│   └── variable.tf
+│
+└── compartment/
+    ├── provider.tf
+    └── amazon.tf
 ```
 
-**Resolution**
+The **template module** contains the reusable compartment logic, while the **compartment configuration** calls the module and provides the 
+required values.
 
-I correct the module path and run:
+
+### Q3. Why do you keep the OCI provider outside the reusable module?
+
+**Answer:**
+
+I keep the OCI provider configuration in the **root/environment configuration** rather than embedding a provider block inside the reusable module.
+
+This keeps the module **reusable across different environments** and separates provider configuration from the common compartment logic.
+
+
+
+### Q4. What inputs would you pass to a compartment module?
+
+**Answer:**
+
+The main inputs are:
+
+**Parent Compartment OCID → Compartment Name → Description → Delete Option**
+
+These variables allow the same module to create different compartments by passing different values.
+
+
+
+### Q5. What is the purpose of variable.tf in the compartment module?
+
+**Answer:**
+
+variable.tf defines the **input variables required by the reusable compartment module**.
+
+For example:
+
+**parent_compartment_ocid → compartment_name → compartment_description → enable_delete**
+
+These variables make the module reusable because different compartments can provide different input values.
+
+
+
+### Q6. What is the purpose of main.tf in the reusable module?
+
+**Answer:**
+
+main.tf contains the **OCI Identity Compartment resource configuration**.
+
+The resource uses the module variables to receive values such as the **parent compartment OCID, compartment name, description, and delete 
+option**.
+
+
+
+### Q7. How would you create an OCI Compartment using the reusable Terraform module?
+
+**Answer:**
+
+I would follow:
+
+**Reusable Module → Environment Configuration → terraform init → terraform plan → Review → terraform apply → Verify Compartment → terraform state 
+list**
+
+First, I configure the **module** and **environment-specific values.**
+
+Then:
+
+```
+terraform init
+```
+
+to **initialize Terraform** and download the **required providers** and **modules.**
+
+Next:
+
+```
+terraform plan
+```
+
+I review the **plan** to confirm that the expected compartment will be created with the correct parent and configuration.
+
+After validation:
+
+```
+terraform apply
+```
+
+Finally, I verify the compartment in OCI and confirm that Terraform manages it.
+
+
+### Q8. What would you verify after creating the compartment?
+
+**Answer:**
+
+I would verify the compartment from:
+
+**OCI Console → Identity & Security → Compartments**
+
+I would confirm that the compartment was created under the **expected parent compartment**.
+
+Then I would run:
+
+```
+terraform state list
+```
+
+to confirm that the compartment is being managed by the current Terraform state.
+
+
+
+### Q9. How would you create multiple child compartments using the same module?
+
+**Answer:**
+
+I would reuse the **same compartment module** and create separate module blocks with different input values.
+
+
+For example:
+
+**Parent Compartment → Compute and Storage Compartment**
+
+**Parent Compartment → Network Compartment**
+
+The reusable module remains unchanged; only the **input values**, such as parent OCID, name, and description, are changed for each child 
+compartment.
+
+### Q10. What is the advantage of using the same module for multiple child compartments?
+
+**Answer:**
+
+The main advantage is **code reuse and consistency**.
+
+Instead of creating separate Terraform resource definitions for every child compartment, I reuse the same module and provide different input 
+values.
+
+This reduces **code duplication** and provides a consistent way to create similar compartments.
+
+
+
+### Q11. What would you check if Terraform cannot find the compartment module?
+
+**Answer:**
+
+If Terraform cannot find the compartment module, I would first verify the **module source path and directory structure**, because Terraform must 
+be able to locate the module from the current working directory.
+
+I would check:
+
+**Module Source Path → Folder Name → Directory Structure → Current Working Directory → Required .tf Files**
+
+For example:
+
+```
+source = "../terraform_compartment_template"
+```
+
+I would verify that the specified folder exists at the expected location, contains the required Terraform files, and that I am running Terraform 
+from the correct environment directory.
+
+If I find an incorrect path or directory structure, I would correct it and then run:
 
 ```
 terraform init
 
-again.
+again
 ```
+to reinitialize the module.
 
-**Interview Explanation**
-
-If Terraform cannot find the compartment module, I first verify the module source path and directory structure. I also confirm that I am executing Terraform from the correct environment directory. After correcting the path, I run terraform init again.
-
-
-### 2. Invalid Parent Compartment OCID
-
-**Problem**
-
-Terraform fails while creating the compartment because the specified parent compartment is invalid or cannot be accessed.
-
-**What I Check**
-
-I verify:
-
-```
-•	Parent Compartment OCID
-
-•	Whether the compartment exists
-
-•	Whether the executing identity has access to that compartment
-
-•	Whether the OCID belongs to the correct tenancy
-```
-
-**Resolution**
+This helps me determine whether the issue is caused by an **incorrect module path, folder structure, working directory, or missing Terraform 
+files**. 
 
 
-I correct the parent compartment OCID or required permissions and run:
+
+### Q12. What would you check if the Parent Compartment OCID is invalid?
+
+**Answer:**
+
+I would verify:
+
+**Parent Compartment OCID → Parent Compartment Exists → Execution Identity Access → Correct Tenancy**
+
+I would confirm that the OCID belongs to the correct tenancy and that the Terraform execution identity has access to the parent compartment.
+
+After correcting the issue, I would run:
 
 ```
 terraform plan
@@ -297,51 +444,27 @@ terraform plan
 again.
 ```
 
+### Q13. Terraform authentication succeeds but compartment creation gives an authorization error. What would you check?
 
-**Interview Explanation**
+**Answer:**
 
-For a compartment creation failure, I first verify the parent compartment OCID and confirm that the Terraform execution identity has permission to create compartments under that parent.
+If authentication succeeds but the operation is denied, I would treat it as an **IAM authorization issue**.
 
-### 3. Authorization Error
+I would verify:
 
-**Problem**
+**Terraform Execution Identity → Target Parent Compartment → IAM Policies → Permission to Manage Compartments**
 
-Terraform authenticates successfully but receives an authorization error while creating the compartment.
-
-**What I Check**
-
-I verify:
-
-```
-•	Terraform execution identity
-
-•	Target parent compartment
-
-•	IAM policies
-
-•	Permission to manage compartments
-```
-
-**Resolution**
-
-I provide or correct the required IAM policy and then rerun the plan and apply.
-
-**Interview Explanation**
-
-If authentication succeeds but compartment creation fails with an authorization error, I treat it as an IAM issue. I verify the execution identity, parent compartment and required permissions.
+I would correct the required IAM policy or permissions and then rerun the plan and apply.
 
 
-### 4. Compartment Name Already Exists
 
-**Problem**
+### Q14. What would you check if the compartment name already exists?
 
-Terraform fails because a compartment with the same name already exists under the parent compartment.
+**Answer:**
 
-**What I Check**
+I would first verify the OCI Console to confirm whether the compartment already exists under the same parent.
 
-I verify the OCI Console and check whether the requested compartment already exists.
-
-I also check:
+Then I would check:
 
 ```
 terraform state list
@@ -349,279 +472,176 @@ terraform state list
 
 to determine whether Terraform already manages it.
 
-**Resolution**
-
-If it is an existing resource managed outside the current state, I first determine its ownership instead of blindly creating another compartment.
-
-**Interview Explanation**
-
-If the compartment already exists, I first determine whether it is already managed by the current Terraform state or was created outside 
-Terraform. I don't blindly recreate an existing resource.
+If it exists outside the current Terraform state, I would first determine **resource ownership** rather than blindly creating another compartment.
 
 
-### 5. terraform plan Shows Unexpected Compartment Changes
+### Q15. Terraform plan shows unexpected changes to an existing compartment. What would you check?
 
-**Problem**
+**Answer:**
 
-The plan shows that Terraform wants to modify or recreate an existing compartment unexpectedly.
+I would not immediately run terraform apply.
 
-**What I Check**
+I would review:
 
-I review:
+**Compartment Name → Parent Compartment → Description → Delete Option → Terraform State → Current OCI Configuration**
 
-```
-•	Compartment name
-
-•	Parent compartment
-
-•	Description
-
-•	Delete option
-
-•	Terraform state
-
-•	Current OCI configuration
-```
-
-**Resolution**
-
-I identify the reason for the proposed change before running apply.
-
-**Interview Explanation**
-
-If Terraform shows an unexpected compartment change, I review the exact attribute being changed and compare the Terraform configuration, state and 
-actual OCI resource before approving the change.
+I would identify the exact attribute causing the proposed change and compare the **Terraform configuration, Terraform state, and actual OCI 
+resource** before approving the change.
 
 
-### 6. terraform apply Fails After Successful Plan
+### Q16. Terraform plan succeeds but compartment creation fails during apply. What would you check?
 
-**Problem**
+**Answer:**
 
-The plan succeeds but compartment creation fails during apply.
+I would check the **actual OCI error** and verify:
 
-**What I Check**
+**IAM Permissions → Parent Compartment → Compartment Configuration → Tenancy Access → Provider Authentication**
 
-I check the actual OCI error and verify:
+I would correct the underlying OCI or Terraform configuration issue, run terraform plan again, and then apply after reviewing the expected 
+changes.
 
-```
-•	IAM permissions
+### Q17. The compartment exists in OCI but does not appear in Terraform state. What would you do?
 
-•	Parent compartment
+**Answer:**
 
-•	Compartment configuration
-
-•	Tenancy access
-
-•	Provider authentication
-```
-
-**Resolution**
-
-I correct the underlying OCI or Terraform configuration issue, run terraform plan again and then apply.
-
-**Interview Explanation**
-
-A successful plan only validates the Terraform configuration and expected changes. If apply fails, I check the actual OCI provisioning error and 
-focus on the specific permission or resource configuration issue.
-
-
-### 7. Terraform State Does Not Show the Compartment
-
-**Problem**
-
-The compartment exists in OCI but does not appear in:
+I would first run:
 
 ```
 terraform state list
 ```
 
-**What I Check**
+Then I would determine whether the compartment was:
 
-I determine whether it was:
+**Created Manually → Created by Another Terraform Configuration → Created Using Another State → Created by the Current Configuration but Not 
+Recorded Correctly**
 
-```
-•	Created manually
-
-•	Created by another Terraform configuration
-
-•	Created using another state
-
-•	Created by the current configuration but not recorded correctly
-```
-
-**Interview Explanation**
-
-If the compartment exists in OCI but is not present in the current Terraform state, I first identify which configuration or process created it. I 
-verify ownership before making any state or infrastructure changes.
+I would identify the **resource ownership and state** before making any state or infrastructure changes.
 
 
-### 8. Private Key / Authentication Error
 
-**Problem**
 
-Terraform cannot authenticate with OCI.
+### Q18. Terraform authentication fails while creating the compartment. What would you check?
 
-**What I Check**
+**Answer:**
 
-I verify:
+For API Key authentication, I would verify:
 
-```
-•	Tenancy OCID
+**Tenancy OCID → User OCID → Fingerprint → Private Key Path → Private Key Availability → Region → Public/Private Key Pair**
 
-•	User OCID
-
-•	Fingerprint
-
-•	Private key path
-
-•	Private key availability
-
-•	Region
-
-•	Public/private key pair
-```
-
-**Resolution**
-
-I correct the provider authentication configuration and rerun:
+I would correct the provider authentication configuration and then run:
 
 ```
 terraform plan
+
+again.
 ```
 
-**Interview Explanation**
+### Q19. Parent compartment is created successfully, but child compartment creation fails. What would you check?
 
-For an OCI authentication failure, I verify the provider configuration, especially the tenancy OCID, user OCID, fingerprint, private key path and 
-region. I also verify that the configured key matches the API key registered for the user.
+**Answer:**
 
+I would verify:
 
-### 9. Child Compartment Creation Fails
+**Parent Compartment OCID → Parent Compartment Exists → IAM Permissions → Child Compartment Name → Module Source Path**
 
-**Problem**
+I would first confirm that the correct **parent compartment OCID** is being passed to the module.
 
-The parent compartment is created successfully, but child compartment creation fails.
-
-**What I Check**
-
-I verify:
-
-```
-•	Parent compartment OCID passed to the module
-
-•	Parent compartment exists
-
-•	IAM permissions
-
-•	Child compartment name
-
-•	Module source path
-```
-
-**Resolution**
-
-I correct the parent OCID or required permission and run the plan again.
-
-**Interview Explanation**
-
-For child compartment creation, I first verify that the parent compartment OCID being passed to the module is correct. Then I check IAM permissions and the child compartment configuration.
+Then I would check IAM permissions and the child compartment configuration before running the plan again.
 
 
-## Safe Deployment Flow
 
-```
-Reusable Compartment Module
-          ↓
-Environment Configuration
-          ↓
-terraform init
-          ↓
-terraform plan
-          ↓
-Review Parent OCID & Configuration
-          ↓
-terraform apply
-          ↓
-Verify OCI Compartment
-          ↓
-terraform state list
-```
+### Q20. What is your general troubleshooting flow for Terraform compartment provisioning issues?
 
-**For child compartments:**
+**Answer:**
 
-```
-Parent Compartment
-        ↓
-Reusable Module
-   ↙           ↘
-Compute       Network
-Compartment   Compartment
-```
+I follow a structured approach:
 
-## Targeted Deletion
+**Identify Failure → Read Exact Error → Check Module Source → Check Parent Compartment → Check Variables → Check IAM Permissions → Check Terraform 
+State → Check Compartment Configuration → Correct Issue → Run Plan Again → Review → Apply → Verify Resource**
 
-If a specific Terraform-managed compartment needs to be removed and the resource address is known, a targeted destroy can be used carefully:
+The important point is that I first identify **where the failure is occurring** instead of blindly rerunning Terraform.
+
+
+If the issue is related to the parent hierarchy, I focus on the **Parent Compartment OCID**. If it is an authorization issue, I check **IAM permissions**. If the resource already exists, I check **Terraform state and resource ownership**.
+
+### Q21. You need separate compartments for Network, Compute, and Storage. How would you approach it?
+
+**Answer:**
+
+I would create a **reusable compartment module** containing the common OCI compartment resource configuration.
+
+Then I would call the same module multiple times and provide different:
+
+**Parent Compartment OCID → Compartment Name → Description → Delete Option**
+
+This gives me a **consistent and reusable structure** without duplicating the compartment resource configuration.
+
+
+
+### Q22. The parent compartment exists, but Terraform cannot create the child compartment. What will you check?
+
+**Answer:**
+
+I would first verify the **Parent Compartment OCID** passed to the module.
+
+Then I would check:
+
+**Parent Compartment Access → IAM Permissions → Child Compartment Name → Exact OCI Error**
+
+I would correct the root cause and run the plan again before applying.
+
+
+
+### Q23. Terraform plan is successful but apply fails. What will you do?
+
+**Answer:**
+
+I would review the **Apply error** and identify whether the failure is related to:
+
+**IAM Authorization → Parent Compartment Access → Resource Configuration → Provider Authentication**
+
+After correcting the root cause, I would run terraform plan again and verify the expected changes before applying.
+
+
+
+### Q24. How would you delete a specific Terraform-managed compartment?
+
+**Answer:**
+
+If the resource address is known, a targeted destroy can be used carefully:
 
 ```
 terraform destroy -target=<resource_address>
 ```
 
-**First identify the resource address using:**
+First, I would identify the resource address using:
 
 ```
 terraform state list
 ```
 
-Then verify the destroy plan before confirming.
+Then I would verify the destroy plan before confirming.
 
-In a production environment, I use targeted operations carefully because Terraform state and resource dependencies must be considered before deleting a specific resource.
-
-## Interview Questions
-
-**Why do you use a Terraform module for compartments?**
-
-We use a reusable module so that the same compartment creation logic can be used for multiple application or environment compartments. Only the 
-parent OCID, name, description and other required values change.
-
-**What inputs would you pass to a compartment module?**
-
-The main inputs are the parent compartment OCID, compartment name, description and delete option.
-
-**How would you create multiple child compartments?**
-
-I would reuse the same compartment module and create separate module blocks with the same module source but different input values, especially the parent compartment OCID and compartment name.
-
-**If child compartment creation fails but the module works for another compartment, what would you check?**
-
-I would first check the child-specific inputs, especially the parent compartment OCID, compartment name and IAM permissions. I would not immediately modify the reusable module.
-
-**How do you verify whether Terraform manages a compartment?**
-
-I use terraform state list and verify whether the compartment resource is present in the current Terraform state.
-
-**What is the advantage of using a reusable module?**
-
-It avoids code duplication and provides a consistent way to create similar infrastructure resources. If we need to enhance the common configuration, we can update the module instead of maintaining separate resource definitions.
+In a production environment, I would use targeted operations carefully because **Terraform state and resource dependencies** must be considered 
+before deleting a specific resource.
 
 
-## Interview Scenario
 
-### Interviewer: You need to create separate compartments for Network, Compute and Storage. How would you approach it?
+### Q25. Explain your Terraform Modular Approach for OCI Compartments in a interview?
 
-I would create a reusable compartment module containing the common OCI compartment resource configuration. Then I would call the same module multiple times and pass different compartment names, descriptions and the appropriate parent compartment OCID. This gives us a consistent and reusable structure.
+**Answer:**
 
-### Interviewer: The parent compartment exists, but Terraform cannot create the child compartment. What will you check?
+“In our OCI environment, when we need to create multiple application or environment-specific compartments, I use a **reusable Terraform module**.
 
-I would first verify the parent compartment OCID passed to the module. Then I would check whether the Terraform execution identity has permission to create compartments under that parent. I would also verify the child compartment name and review the exact OCI error.
+The common compartment resource configuration is maintained inside the module, while the environment configuration provides values such as the 
+**parent compartment OCID, compartment name, description, and delete option**.
 
-### Interviewer: Terraform plan is successful but apply fails. What will you do?
+For provisioning, I first run terraform init, then terraform plan to verify the parent compartment and expected configuration. After validation, I 
+run terraform apply.
 
-I would review the apply error and identify whether it is related to IAM authorization, parent compartment access or the resource configuration. After correcting the root cause, I would run the plan again and verify the expected changes before applying.
+Once the compartment is created, I verify it from the OCI Console and use terraform state list to confirm that Terraform is managing the resource.
+From a troubleshooting perspective, I first check the **exact OCI error**. For authorization issues, I check IAM policies and the execution identity. For hierarchy-related issues, I verify the parent compartment OCID. If a compartment already exists, I check whether it is already managed by Terraform before making any changes.
 
-## Interview-Ready Explanation
+For child compartments, I reuse the same module and change only the required input values.”
 
-In our OCI environment, when we need to create multiple application or environment-specific compartments, I use a reusable Terraform module. The common compartment resource configuration is maintained inside the module, and the environment configuration passes values such as the parent compartment OCID, compartment name, description and delete option.
-
-For provisioning, I first run terraform init, then terraform plan to verify the parent compartment and expected configuration, and after validation I run terraform apply. Once the compartment is created, I verify it from the OCI Console and use terraform state list to confirm that Terraform is managing the resource.
-
-From a troubleshooting perspective, if compartment creation fails, I first check the exact OCI error. For authorization issues I check IAM policies and the execution identity. For hierarchy-related issues I verify the parent compartment OCID. If a compartment already exists, I check whether it is already managed by Terraform before making any changes. For child compartments, I reuse the same module and only change the required input values.
 
