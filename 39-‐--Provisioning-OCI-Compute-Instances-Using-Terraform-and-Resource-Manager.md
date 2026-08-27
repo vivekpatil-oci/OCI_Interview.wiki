@@ -310,464 +310,9 @@ Verify OCI Resources
 The important practice is to **review the plan before provisioning or modifying infrastructure.**
 
 
-## Interview Questions
 
-**How do you provision an OCI Compute Instance using Terraform?**
 
-I define the Compute configuration in Terraform, configure the OCI provider authentication, run terraform init, review the changes using terraform 
-plan, and then use terraform apply to provision the instance. After the apply completes, I verify the resource in OCI.
-
-**What is the difference between Terraform CLI and Resource Manager?**
-
-With **Terraform CLI**, Terraform is executed from an environment such as a local machine or CI/CD system.
-
-With **OCI Resource Manager**, Terraform configurations are managed and executed as **stacks and jobs within OCI.**
-
-**Why do you run terraform plan before terraform apply?**
-
-terraform plan allows me to review the changes Terraform intends to make before actually modifying the infrastructure. This helps identify unintended resource creation, modification, or deletion before applying the configuration.
-
-**What authentication do you use when Terraform runs from a local machine?**
-
-For a local environment, **API Key authentication** can be used. The OCI provider uses the tenancy OCID, user OCID, fingerprint, private key path, and region.
-
-**How would you avoid storing API keys when Terraform runs from an OCI Compute Instance?**
-
-I would use **Instance Principal** authentication. The Compute Instance can be placed in a Dynamic Group and the required IAM policies can be assigned to that Dynamic Group. Terraform can then authenticate using the instance identity.
-
-**What happens during terraform init?**
-
-Terraform initializes the working directory and downloads the required provider plugins based on the configuration.
-
-**What happens during terraform apply?**
-
-Terraform uses the configuration and approved execution plan to create or modify the infrastructure in OCI.
-
-**Can you use Resource Manager without running Terraform locally?**
-
-Yes. Terraform configuration can be managed and executed through **OCI Resource Manager**, where Plan and Apply operations are performed as Resource Manager jobs.
-
-## Interview-Ready Explanation
-
-In our OCI environment, we use Terraform for consistent and repeatable infrastructure provisioning. For example, when provisioning a Compute 
-Instance, I define or maintain the Terraform configuration and configure the OCI provider with the appropriate authentication method. I first run terraform init, then terraform plan to review the changes, and after validation I run terraform apply. Once the provisioning is completed, I verify the resource in OCI.
-When Terraform needs to be managed through OCI, we can use Resource Manager. The Terraform configuration is maintained as a Stack, then we run a Plan job, review the output, and run an Apply job. This provides a controlled way to provision and manage infrastructure through OCI.
-
-
-## Terraform and Resource Manager Troubleshooting
-
-### 1. terraform init Fails
-
-**Problem**
-
-When I run:
-
-```
-terraform init
-```
-
-Terraform fails during initialization.
-
-**What I Check**
-
-I first check the error message and verify:
-
-```
-•	Terraform configuration syntax
-
-•	OCI provider configuration
-
-•	Provider availability
-
-•	Terraform version
-
-•	Provider/plugin initialization
-```
-
-If the issue is related to the local Terraform working directory or provider initialization, I reinitialize the Terraform environment after correcting the configuration.
-
-**Interview Explanation**
-
-“If terraform init fails, I first check the exact error because init failures are generally related to Terraform configuration, provider initialization, version compatibility or the local Terraform working directory. I correct the underlying issue and run init again before proceeding to plan.”
-
-### 2. OCI Authentication Failure
-
-**Problem**
-
-Terraform cannot authenticate with OCI and terraform plan or terraform apply fails with an authentication or authorization-related error.
-
-**What I Check**
-
-For **API Key authentication**, I verify:
-
-```
-•	tenancy_ocid
-
-•	user_ocid
-
-•	fingerprint
-
-•	private_key_path
-
-•	OCI region
-
-•	API signing key configuration
-```
-
-The provider configuration must contain the correct authentication details.
-
-I also verify that the API key configured in OCI corresponds to the private key being referenced by Terraform.
-
-**Resolution**
-
-I correct the provider configuration or API key details and run the Terraform command again.
-
-**Interview Explanation**
-
-“If Terraform cannot authenticate with OCI, I first check the OCI provider configuration. I verify the tenancy OCID, user OCID, fingerprint, private key path and region. I also verify that the public key uploaded to OCI corresponds to the private key referenced by Terraform. Once authentication is corrected, I rerun the plan.”
-
-
-### 3. terraform plan Fails
-
-**Problem**
-
-terraform init succeeds, but:
-
-```
-terraform plan
-
-fails.
-```
-
-**What I Check**
-
-I check the Terraform error and verify:
-
-```
-•	Terraform configuration
-
-•	Required variables
-
-•	Resource configuration
-
-•	Provider authentication
-
-•	IAM permissions
-
-•	Resource dependencies
-```
-
-**Resolution**
-
-
-I correct the specific configuration or permission issue identified in the error and run:
-
-```
-terraform plan
-
-again.
-```
-
-**Interview Explanation**
-
-“If init succeeds but plan fails, I focus on the configuration and validation stage. I check the Terraform error, variables, provider 
-authentication, IAM permissions and resource dependencies. I correct the issue and rerun the plan until I get the expected execution plan.”
-
-
-### 4. terraform apply Fails
-
-**Problem**
-
-The plan is successful, but resource creation fails during:
-
-```
-terraform apply
-```
-
-**What I Check**
-
-I check the resource-specific error and verify:
-
-```
-•	IAM authorization
-
-•	Compartment access
-
-•	Resource configuration
-
-•	Required network configuration
-
-•	Resource dependencies
-
-•	Region and availability requirements
-```
-
-**Resolution**
-
-I fix the underlying OCI configuration or permission issue and rerun the Terraform operation.
-
-I do not blindly rerun apply without understanding the failure.
-
-**Interview Explanation**
-
-“If the plan succeeds but apply fails, I check the specific resource error returned by OCI. I verify IAM permissions, compartment access, resource configuration and dependencies. After correcting the issue, I review the plan again and then proceed with the apply.”
-
-
-### 5. Insufficient Permissions
-
-**Problem**
-
-Terraform reaches OCI successfully but receives an authorization or permission error while creating a resource.
-
-**What I Check**
-
-I verify:
-
-```
-•	Which user or identity is executing Terraform
-
-•	Which compartment the resource is being created in
-
-•	Required IAM policies
-
-•	Whether the identity has permission to manage the required resource
-```
-
-**Resolution**
-
-I coordinate with the IAM/Cloud administration team if required and ensure the required policy is available for the Terraform execution identity.
-
-
-**Interview Explanation**
-
-“If authentication is successful but Terraform receives an authorization error, I differentiate authentication from authorization. I verify the 
-execution identity, target compartment and required IAM policies. Once the required permission is provided, I rerun the plan and apply.”
-
-
-
-### 6. Wrong Region Configuration
-
-**Problem**
-
-Terraform is authenticated successfully, but the resource is being created in the wrong region or the expected resource cannot be found.
-
-**What I Check**
-
-I verify the region configured in the OCI provider.
-
-**For example:**
-
-```
-region = "us-phoenix-1"
-```
-
-The provider region must match the OCI region where the infrastructure is expected to be managed.
-
-**Interview Explanation**
-
-“If Terraform is working against the wrong OCI region, I first verify the provider region. A valid authentication configuration can still operate against an unintended region, so I always verify the region before provisioning.”
-
-
-### 7. Resource Manager Plan Job Fails
-
-**Problem**
-
-
-A Stack is created in OCI Resource Manager, but the **Plan job fails.**
-
-**What I Check**
-
-I check:
-
-```
-•	Stack configuration
-
-•	Terraform variables
-
-•	Provider configuration
-
-•	IAM permissions
-
-•	Terraform configuration
-
-•	Plan job logs
-```
-
-The Resource Manager Plan job is used to evaluate the Terraform configuration and show the resources that would be created without actually 
-provisioning them.
-
-**Resolution**
-
-I identify the failure from the Plan job output, correct the configuration or permission issue, and run the Plan job again.
-
-**Interview Explanation**
-
-“If a Resource Manager Plan job fails, I first review the job output and identify whether the issue is related to Terraform configuration, 
-variables, authentication or IAM permissions. After correcting the issue, I rerun the Plan job before proceeding to Apply.”
-
-
-### 8. Resource Manager Apply Job Fails
-
-**Problem**
-
-The Plan job succeeds, but the **Apply job fails.**
-
-**What I Check**
-
-I check the Apply job output and identify the resource that failed.
-
-Then I verify:
-
-```
-•	IAM permissions
-
-•	Resource configuration
-
-•	Dependencies
-
-•	Compartment
-
-•	Network configuration
-
-•	Any OCI-specific error returned by the failed resource
-```
-
-**Resolution**
-
-I correct the underlying issue and then review the stack state and job output before attempting another Apply.
-
-**Interview Explanation**
-
-“If the Plan succeeds but Apply fails, I know the Terraform configuration has passed the planning stage, so I focus on the actual resource 
-provisioning error. I check the Apply job logs, identify the failed resource, verify permissions and resource dependencies, correct the issue and then retry the deployment.”
-
-
-### 9. Terraform Wants to Create a Resource That Already Exists
-
-**Problem**
-
-A Compute Instance or another OCI resource already exists, but Terraform attempts to create it again.
-
-**What I Check**
-
-I first determine whether the existing resource was created:
-
-```
-•	Manually from OCI Console
-
-•	By another Terraform configuration
-
-•	By another stack
-
-•	By the current Terraform configuration but not correctly represented in state
-```
-
-**Resolution**
-
-I do not immediately run apply.
-
-I first determine the ownership and Terraform state of the existing resource and then decide the appropriate state/configuration action.
-
-**Interview Explanation**
-
-“If Terraform tries to create a resource that already exists, I first check whether the resource is already managed by the current Terraform state. I don't blindly apply the configuration because that could create an unexpected duplicate or cause a conflict. I identify the resource ownership and state before proceeding.”
-
-
-### 10. Terraform Plan Shows Unexpected Changes
-
-**Problem**
-
-terraform plan shows that Terraform wants to modify or recreate a resource even though I was not expecting that change.
-
-**What I Check**
-
-I review the plan carefully and check:
-
-```
-•	Which resource is changing
-
-•	Which attribute is changing
-
-•	Whether the change forces resource replacement
-
-•	Whether the Terraform configuration was modified
-
-•	Whether the actual OCI resource configuration differs from the Terraform state/configuration
-```
-
-**Resolution**
-
-I identify why Terraform is proposing the change before running apply.
-
-**Interview Explanation**
-
-“If Terraform plan shows an unexpected change, I don't approve it immediately. I review which resource and attribute are changing and determine whether the change is an update or replacement. I compare the Terraform configuration with the current infrastructure and state before proceeding.”
-
-
-### 11. Private Key Error
-
-**Problem**
-
-Terraform cannot authenticate because it cannot access or use the configured private key.
-
-**What I Check**
-
-I verify:
-
-```
-•	Private key file exists
-
-•	private_key_path is correct
-
-•	File path is accessible to the Terraform process
-
-•	The key corresponds to the public key registered in OCI
-
-•	The key file has the required permissions
-```
-
-The OCI provider uses the configured private key path for APIKey authentication.
-
-**Interview Explanation**
-
-“If Terraform reports a private key issue, I verify that the key file exists at the configured path and that the provider is referencing the 
-correct key. I also verify that the corresponding public key is registered for the OCI user.”
-
-
-
-### 12. Resource Manager Stack Is Not Working as Expected
-
-**Problem**
-
-The Stack exists, but the expected infrastructure is not being provisioned.
-
-**What I Check**
-
-I verify:
-
-```
-1.	Stack status
-
-2.	Terraform configuration
-
-3.	Stack variables
-
-4.	Plan job output
-
-5.	Apply job output
-
-6.	OCI resource status
-```
-
-The Stack configuration and variables should be reviewed before provisioning.
-
-**Interview Explanation**
-
-“If a Resource Manager stack is not provisioning the expected resources, I first check the stack configuration and variables. Then I review the 
-Plan and Apply job outputs to identify whether the issue is in Terraform configuration, permissions or the OCI resource itself.”
-
-
-### 13. Practical Troubleshooting Flow
+### Practical Troubleshooting Flow
 
 For Terraform provisioning issues, I follow this sequence:
 
@@ -829,33 +374,540 @@ What is the impact of fixing it?
 
 Then I make the required change, run terraform plan again, review the result, and only then proceed with apply.
 
-## Interview Scenario
+## Interview Questions & Scenario
 
-**Question:**
-
-“Your Terraform plan is successful, but Terraform apply fails while creating a Compute Instance. What will you do?”
+### Q1. What is Terraform?
 
 **Answer:**
 
-“First, I will check the exact error returned during the apply operation and identify whether the failure is related to IAM permission, compartment access, network configuration, resource configuration or another OCI-specific issue. I will check the failed resource and its dependencies rather than rerunning apply blindly. After correcting the issue, I will run terraform plan again to verify the expected changes and then proceed with terraform apply.”
+Terraform is an **Infrastructure as Code (IaC)** tool used to define, provision, and manage OCI infrastructure through configuration files instead of creating resources manually from the OCI Console.
+
+In OCI, Terraform can manage resources such as:
+
+```
+Compute Instances → VCNs → Subnets → Block Volumes → Load Balancers
+```
 
 
-**Question:**
+The standard workflow is:
 
-“Your Resource Manager Plan job is successful, but Apply is failing. How will you troubleshoot?”
+```
+Terraform Configuration → terraform init → terraform plan → terraform apply → Infrastructure Created/Updated
+```
+
+
+
+
+### Q2. How do you provision an OCI Compute Instance using Terraform?
 
 **Answer:**
 
-“Since the Plan job is successful, I know the configuration passed the planning stage. I will focus on the actual provisioning failure. I will open the Apply job output, identify the resource that failed and check the corresponding IAM permissions, resource configuration, dependencies and OCI error message. After correcting the issue, I will validate the stack again and rerun the Apply job.”
+I define the Compute configuration in Terraform, configure the OCI provider authentication, and then follow the standard workflow:
+
+```
+Terraform Configuration → terraform init → terraform plan → terraform apply → Verify Compute Instance
+```
+
+I always review the Terraform plan before applying the changes.
 
 
 
-**Question:**
-
-“Terraform says authentication failed. What will you check?”
+### Q3. What is the difference between Terraform CLI and OCI Resource Manager?
 
 **Answer:**
 
-“I will first check the OCI provider authentication configuration. For APIKey authentication, I will verify the tenancy OCID, user OCID, fingerprint, private key path and region. I will also verify that the public key registered in OCI corresponds to the private key being used by Terraform. After correcting the authentication issue, I will rerun the Terraform plan.”
+With **Terraform CLI**, Terraform is executed from an environment such as a local machine, development environment, or CI/CD system.
+
+With **OCI Resource Manager**, Terraform configurations are managed and executed inside OCI as **Stacks and Jobs**.
+
+The Resource Manager flow is:
+
+```
+Stack → Plan Job → Review Plan → Apply Job → Verify Job Status → Verify OCI Resources
+```
+
+### Q4. What is the Terraform workflow you follow before provisioning infrastructure?
+
+**Answer:**
+
+I follow:
+
+```
+Terraform Configuration → Authentication → terraform init → terraform plan → Review Changes → terraform apply → Verify Resources
+```
+
+The important practice is to **review the plan before provisioning or modifying infrastructure**.
+
+
+
+### Q5. What happens during terraform init?
+
+**Answer:**
+
+terraform init initializes the Terraform working directory and downloads the required **provider plugins** based on the Terraform configuration.
+
+I run it before executing the plan or apply operation.
+
+
+### Q6. Why do you run terraform plan before terraform apply?
+
+**Answer:**
+
+terraform plan allows me to review the changes Terraform intends to make **before actually modifying the infrastructure**.
+
+It helps me identify unintended **resource creation, modification, or deletion** before applying the configuration.
+
+
+### Q7. What happens during terraform apply?
+
+**Answer:**
+
+terraform apply executes the approved Terraform configuration and provisions or modifies the resources defined in the configuration.
+
+After completion, I verify that the required resources have been created successfully in OCI.
+
+### Q8. How do you remove Terraform-managed resources?
+
+**Answer:**
+
+When the resources are no longer required, I use:
+
+```
+terraform destroy
+```
+
+I review the resources that will be removed and confirm the operation. After completion, I verify from the OCI Console that the resources were deleted as expected.
+
+
+### Q9. What authentication do you use when Terraform runs from a local machine?
+
+**Answer:**
+
+For a local environment, I can use **API Key authentication**.
+
+The OCI provider uses:
+
+```
+Tenancy OCID → User OCID → Fingerprint → Private Key Path → Region
+```
+
+The private key must be stored securely and should **not be committed to source control or shared with other users**.
+
+
+
+### Q10. What are the authentication methods supported for OCI Terraform?
+
+**Answer:**
+
+Depending on where Terraform is executed, the document covers:
+
+```
+API Key → Instance Principal → Security Token → Resource Principal → OKE Workload Identity
+```
+
+The appropriate method depends on the execution environment and authentication requirement.
+
+
+
+### Q11. How would you avoid storing API keys when Terraform runs from an OCI Compute Instance?
+
+**Answer:**
+
+I would use **Instance Principal** authentication.
+
+The Compute Instance can be placed in a **Dynamic Group**, and the required IAM policies can be assigned to that Dynamic Group.
+
+Terraform can then authenticate using the **instance identity**, avoiding the need to store an API key on the instance.
+
+
+
+### Q12. How do you provision a Compute Instance using OCI Resource Manager?
+
+**Answer:**
+
+I would:
+
+```
+Create Compute Configuration → Save as Stack → Verify Stack → Run Plan Job → Review Plan → Run Apply Job → Verify Apply Job → Verify Compute Instance
+```
+
+
+The Plan job evaluates the Terraform configuration without provisioning the resources, while the Apply job provisions the resources.
+
+
+
+### Q13. What is a Resource Manager Stack?
+
+**Answer:**
+
+A Resource Manager Stack is where the Terraform configuration is managed within OCI.
+
+The Stack can be used to perform **Plan and Apply jobs** for provisioning and managing OCI infrastructure.
+
+
+
+### Q14. What would you verify after a Resource Manager Apply job?
+
+**Answer:**
+
+I would verify:
+
+```
+Apply Job Status = Succeeded → Compute Instance → Related Resources
+```
+
+Then I would confirm from the OCI Console that the expected resources were provisioned successfully.
+
+### Q15. What would you check if terraform init fails?
+
+**Answer:**
+
+If terraform init fails, I would first check the **exact error message** because it tells me which part of the initialization process is failing.
+
+Then I would verify:
+
+```
+Terraform Configuration → OCI Provider Configuration → Provider Availability → Terraform Version → Provider/Plugin Initialization
+```
+
+I would check whether the Terraform configuration and OCI provider configuration are correct, whether the required provider is available, and 
+whether the Terraform version is compatible with the configuration.
+
+If the issue is related to the **local Terraform working directory or provider initialization**, I would correct the underlying issue and run:
+
+```
+terraform init
+
+again.
+```
+
+I would proceed to terraform plan **only after terraform init completes successfully**.
+
+This approach helps me identify whether the init failure is related to **configuration, provider setup, version compatibility, or provider/plugin initialization**. 
+
+### Q16. Terraform authentication is failing. What would you check?
+
+**Answer:**
+
+If Terraform authentication is failing, I would first verify the **OCI provider authentication configuration**.
+
+For **API Key authentication**, I would check:
+
+```
+Tenancy OCID → User OCID → Fingerprint → Private Key Path → Region → API Signing Key
+```
+
+I would verify that all these values are correct and that the **private key file exists at the configured path**.
+
+
+I would also verify that the **public key registered with the OCI user corresponds to the private key referenced by Terraform**.
+
+Once I identify and correct the authentication issue, I would rerun the Terraform operation, preferably starting with:
+
+```
+terraform plan
+```
+
+This helps me confirm that Terraform can successfully authenticate with OCI before proceeding with infrastructure changes. 
+
+### Q17. terraform init succeeds but terraform plan fails. What would you check?
+
+**Answer:**
+
+If terraform init succeeds but terraform plan fails, it means the Terraform working directory and provider initialization have completed 
+successfully. I would therefore focus on the **configuration, variables, authentication, permissions, and resource dependencies** involved in the 
+planning stage.
+
+I would first check the **exact Terraform error message** and then verify:
+
+```
+Terraform Configuration → Required Variables → Resource Configuration → Provider Authentication → IAM Permissions → Resource Dependencies
+```
+
+I would identify the specific configuration or permission issue causing the plan to fail, correct it, and then run:
+
+```
+terraform plan
+
+again.
+```
+
+I would proceed toward terraform apply only after the plan completes successfully and shows the **expected infrastructure changes**.
+
+This approach helps me isolate whether the plan failure is caused by **Terraform configuration, missing variables, authentication, IAM 
+permissions, or resource dependencies**. 
+
+
+
+### Q18. terraform plan succeeds but terraform apply fails. How would you troubleshoot it?
+
+**Answer:**
+
+If terraform plan succeeds but terraform apply fails, I know that the Terraform configuration has passed the **planning stage**, so I would focus 
+on the **actual resource provisioning failure**.
+
+I would first check the **exact error message** and identify which resource failed.
+
+Then I would verify:
+
+```
+IAM Authorization → Compartment Access → Resource Configuration → Network Configuration → Resource Dependencies → Region/Availability Requirements
+```
+
+I would correct the underlying OCI configuration or permission issue, then **review the Terraform plan again** to make sure the expected changes 
+are still correct.
+
+After validation, I would run:
+
+```
+terraform apply
+```
+
+I would **not blindly rerun apply without understanding the failure**, because the issue could be related to permissions, resource configuration, 
+dependencies, or OCI-specific provisioning requirements.
+
+This approach helps me identify the **exact provisioning failure, correct its root cause, and safely retry the deployment**. 
+
+### Q19. What would you check if Terraform has insufficient permissions?
+
+**Answer:**
+
+I would verify:
+
+```
+Terraform Execution Identity → Target Compartment → Required IAM Policies → Resource Permissions
+```
+
+I would confirm which user or identity is executing Terraform and whether it has permission to manage the required resource in the target compartment.
+
+
+### Q20. Terraform is working but resources are being created in the wrong region. What would you check?
+
+**Answer:**
+
+I would verify the **region configured in the OCI provider**.
+
+The provider region must match the OCI region where the infrastructure is expected to be provisioned or managed.
+
+A valid authentication configuration can still operate against an unintended region, so I always verify the provider region before provisioning.
+
+
+
+### Q21. What would you check if a Resource Manager Plan job fails?
+
+**Answer:**
+
+I would review the Plan job output and verify:
+
+```
+Stack Configuration → Terraform Variables → Provider Configuration → IAM Permissions → Terraform Configuration → Plan Job Logs
+```
+
+I would identify the exact failure, correct the configuration or permission issue, and run the Plan job again before proceeding to Apply.
+
+
+
+### Q22. The Resource Manager Plan job succeeds but Apply fails. What would you check?
+
+**Answer:**
+
+
+Since the Plan job succeeded, I would focus on the actual provisioning failure.
+
+I would check:
+
+```
+Apply Job Output → Failed Resource → IAM Permissions → Resource Configuration → Dependencies → Compartment → Network Configuration → OCI Error
+```
+
+After correcting the underlying issue, I would validate the Stack state and then retry the deployment.
+
+
+### Q23. Terraform wants to create a resource that already exists. What would you do?
+
+**Answer:**
+
+If Terraform wants to create a resource that already exists, I would **not immediately run terraform apply**.
+
+First, I would determine how the existing resource was created:
+
+```
+Manually from OCI Console → Another Terraform Configuration → Another Resource Manager Stack → Current Configuration but Not Correctly Represented in Terraform State
+```
+
+Then I would verify the **resource ownership and Terraform state** to understand whether the resource is already managed by Terraform.
+
+Only after understanding the existing resource and its state would I decide the appropriate **configuration or state action**.
+
+The important point is that I would **not blindly apply the configuration**, because it may result in an unexpected duplicate or resource 
+conflict. 
+
+
+### Q24. Terraform plan shows unexpected changes. What would you check?
+
+**Answer:**
+
+If terraform plan shows changes that I was not expecting, I would **not approve or apply the plan immediately**.
+
+I would review the proposed change in detail:
+
+```
+Resource Being Changed → Attribute Being Changed → Update or Replacement → Terraform Configuration → Actual OCI Resource → Terraform State
+```
+
+I would determine **why Terraform is proposing the change** and whether it is an expected update or whether Terraform is planning to replace the 
+resource.
+
+Only after understanding the reason for the change would I proceed with terraform apply.
+
+This helps prevent **unintended modification or replacement of production resources**. 
+
+
+### Q25. Terraform reports a private key error. What would you check?
+
+**Answer:**
+
+If Terraform reports a private key error, I would verify the complete **API Key authentication configuration**.
+
+I would check:
+
+```
+Private Key Exists → Correct private_key_path → File Accessible → Public/Private Key Match → Required File Permissions
+```
+
+First, I would confirm that the private key exists at the configured path and that Terraform can access it.
+
+Then I would verify that the **private key corresponds to the public key registered with the OCI user**.
+
+I would also check whether the private key has the required file permissions.
+
+Once the issue is corrected, I would rerun the Terraform operation to verify that authentication is working correctly. 
+
+
+
+### Q26. Resource Manager Stack exists but infrastructure is not being provisioned. What would you check?
+
+**Answer:**
+
+I would verify:
+
+```
+Stack Status → Terraform Configuration → Stack Variables → Plan Job Output → Apply Job Output → OCI Resource Status
+```
+
+I would review the Plan and Apply job outputs to determine whether the issue is related to **configuration, permissions, or the OCI resource 
+itself**.
+
+### Q27. What is your general troubleshooting flow for Terraform provisioning issues?
+
+**Answer:**
+
+
+I follow a structured, stage-by-stage troubleshooting approach.
+
+First, I identify where the failure occurred and read the exact error message. Then I check the relevant layer:
+
+Failure Stage → Exact Error → Configuration → Authentication → IAM Permissions → Resource Configuration → Dependencies
+
+Once I identify the root cause, I correct the issue and run **terraform plan again** to validate the expected changes.
+
+Only after reviewing the successful plan would I proceed with **terraform apply**, and finally I verify the provisioned OCI resources.
+
+The complete flow is:
+
+```
+Identify Failure Stage → Read Exact Error → Check Configuration → Check Authentication → Check IAM Permissions → Check Resource Configuration → Correct Issue → Run Plan Again → Apply After Validation → Verify OCI Resource
+```
+
+The important point is that I **first determine where and why the failure occurred instead of simply rerunning the failed command**. 
+
+
+
+### Q28. What is your troubleshooting approach when Terraform apply fails?
+
+**Answer:**
+
+If terraform apply fails, I first check the **exact error message** and identify the **resource that failed**.
+
+Then I verify the relevant areas:
+
+```
+Apply Failure → Exact Error → Failed Resource → IAM / Configuration / Dependencies
+```
+
+I correct the underlying issue and then run **terraform plan again** to verify that the expected changes are still correct.
+
+After reviewing the plan, I proceed with:
+
+```
+terraform apply → Verify Resource
+```
+
+I always understand the failure and its root cause **before retrying the operation**. I would not blindly rerun apply. 
+
+
+### Q29. explain your Terraform experience interview?
+
+**Answer:**
+
+I use Terraform for **consistent and repeatable OCI infrastructure provisioning**.
+
+For a Compute Instance, I maintain the Terraform configuration, configure the OCI provider with the appropriate authentication method, run 
+terraform init, review the changes using terraform plan, and then run terraform apply.
+
+After provisioning, I verify the Compute Instance and related resources in OCI.
+
+When infrastructure needs to be managed through OCI, I use **Resource Manager**, where the Terraform configuration is maintained as a Stack and managed through **Plan and Apply jobs**.
+
+### Q30. Your Terraform plan is successful, but Apply fails while creating a Compute Instance. What will you do?
+
+**Answer:**
+
+First, I would check the **exact error returned during the Apply operation** and identify the failed resource.
+
+Then I would verify whether the issue is related to:
+
+```
+IAM Permission → Compartment Access → Network Configuration → Resource Configuration → Dependencies → OCI-Specific Error
+```
+
+I would correct the underlying issue rather than blindly rerunning Apply.
+
+
+After making the correction, I would run **terraform plan again**, verify that the expected changes are shown, and then proceed with terraform apply.
+
+### Q31. Your Resource Manager Plan job is successful, but Apply is failing. How will you troubleshoot?
+
+**Answer:**
+
+Since the Plan job is successful, I know the configuration has passed the **planning stage**.
+
+I would focus on the actual provisioning failure by checking:
+
+```
+Apply Job Output → Failed Resource → IAM Permissions → Resource Configuration → Dependencies → OCI Error
+```
+
+After correcting the issue, I would validate the Stack again and rerun the Apply job.
+
+
+### Q32. Terraform says authentication failed. What will you check?
+
+**Answer:**
+
+I would first check the OCI provider authentication configuration.
+
+For API Key authentication, I would verify:
+
+```
+Tenancy OCID → User OCID → Fingerprint → Private Key Path → Region
+```
+
+I would also verify that the **public key registered in OCI matches the private key being used by Terraform**.
+
+After correcting the authentication issue, I would rerun the Terraform plan.
+
+
+
 
 
