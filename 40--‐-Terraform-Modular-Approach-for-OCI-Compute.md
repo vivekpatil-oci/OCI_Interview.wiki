@@ -178,37 +178,201 @@ terraform state list
 This is useful during troubleshooting because it helps confirm whether a particular resource is managed by the current Terraform configuration.
 
 
-## Real-Time Troubleshooting
+## Interview Question & Scenario
 
-### 1. Module Not Found
+### Q1. What is the Modular Approach in Terraform?
 
-**Problem**
+**Answer:**
 
-Terraform returns an error indicating that the module cannot be found.
+In a production environment, when the same type of infrastructure needs to be deployed across multiple environments such as **Dev, Test, UAT, and 
+Prod**, I use a **modular Terraform approach**.
 
-**What I Check**
+Instead of maintaining separate resource definitions for every environment, I maintain a **reusable Terraform module** and pass environment-
+specific values from the respective environment configuration.
 
-I verify:
+This helps maintain **consistency, reduce code duplication, and make infrastructure easier to maintain**.
+
+
+
+### Q2. What is the difference between a Terraform Module and Environment Configuration?
+
+**Answer:**
+
+The **Terraform module** contains the common and reusable infrastructure logic.
+
+The **environment configuration** calls the module and provides environment-specific values such as:
 
 ```
-•	Module source path
-
-•	Module directory exists
-
-•	Required Terraform files exist
-
-•	Current working directory
+Display Name → OCPUs → Memory → Compartment → Other Environment-Specific Parameters
 ```
 
-**For example:**
+So:
+
+```
+Reusable Module → Common Infrastructure Logic
+
+Environment Configuration → Environment-Specific Values
+```
+
+### Q3. Why do you use Terraform Modules?
+
+**Answer:**
+
+I use modules to create **reusable infrastructure components**.
+
+Instead of maintaining the same Compute configuration separately for **Dev, Test, UAT, and Prod**, I maintain one common module and pass 
+environment-specific values.
+
+This helps reduce **code duplication**, maintain **consistency**, and improve **maintainability and scalability**.
+
+### Q4. What would a typical Terraform modular structure look like?
+
+**Answer:**
+
+A typical structure can be:
+
+```
+Terraform Project
+│
+├── terraform_compute_template
+│   ├── main.tf
+│   └── variable.tf
+│
+├── dev
+│   └── main.tf
+│
+├── test
+│   └── main.tf
+│
+├── uat
+│   └── main.tf
+│
+└── prod
+    └── main.tf
+```
+
+The **template module contains the common Compute configuration**, while each environment provides its own values.
+
+### Q5. How do you call a reusable Compute module from an environment?
+
+**Answer:**
+
+The environment configuration references the reusable module using the source path and passes the required environment-specific values.
+
+For example:
+
+```
+module "dev_instance" {
+  source = "../terraform_compute_template"
+
+  env_display_name  = "dev_instance"
+  env_memory_in_gbs = "12"
+  env_ocpus         = "1"
+}
+```
+
+The same module can then be called from Test, UAT, and Prod with their respective values.
+
+
+### Q6. What does the reusable Compute module contain?
+
+**Answer:**
+
+The reusable Compute module contains the **common configuration required to create the Compute Instance**.
+
+Typically:
+
+```
+terraform_compute_template/
+│
+├── main.tf
+└── variable.tf
+```
+
+**main.tf →** Contains the Compute resource configuration.
+
+**variable.tf →** Contains the input variables required by the module.
+
+The environment configuration calls the module and provides the required values.
+
+### Q7. How would you provision a Compute Instance using the modular approach?
+
+**Answer:**
+
+I would follow this workflow:
+
+```
+Environment Configuration → Reusable Module → terraform init → terraform plan → Review Changes → terraform apply → Verify OCI Resource
+```
+
+First, I configure the required environment and module values.
+
+Then I run:
+
+```
+terraform init
+```
+
+to initialize Terraform and download the required provider and module dependencies.
+
+Next:
+
+```
+terraform plan
+```
+
+I review the plan to ensure only the expected resources will be created or modified.
+
+After validation:
+
+```
+terraform apply
+```
+
+Finally, I verify the Compute Instance in OCI.
+
+
+
+### Q8. What do you verify after provisioning the Compute Instance?
+
+**Answer:**
+
+After successful provisioning, I verify the Compute Instance in OCI and confirm:
+
+**Display Name → Shape → OCPUs → Memory → Compartment**
+
+This confirms that the deployed resource matches the expected environment configuration.
+
+
+### Q9. How do you verify whether Terraform manages a resource?
+
+**Answer:**
+
+I use:
+
+```
+terraform state list
+```
+
+This shows the resources currently managed by the Terraform state and helps me confirm whether a particular resource is managed by the current 
+Terraform configuration.
+
+### Q10. Terraform says the module cannot be found. What would you check?
+
+**Answer:**
+
+I would verify:
+
+**Module Source Path → Module Directory → Required Terraform Files → Current Working Directory**
+
+For example:
 
 ```
 source = "../terraform_compute_template"
 ```
+I would confirm that the path is correct and that the module directory exists.
 
-**Resolution**
-
-I correct the module path or directory structure and run:
+After correcting the path or directory structure, I would run:
 
 ```
 terraform init
@@ -216,20 +380,11 @@ terraform init
 again.
 ```
 
-**Interview Explanation**
+### Q11. A required module variable is missing. What would you check?
 
-“If Terraform cannot find a module, I first verify the module source path and directory structure. I also make sure I am running Terraform from the correct environment directory. After correcting the path, I reinitialize Terraform.”
+**Answer:**
 
-
-### 2. Required Module Variable Is Missing
-
-**Problem**
-
-Terraform reports that a required input variable has not been provided.
-
-**What I Check**
-
-I compare the variables defined in the reusable module with the values passed from the environment configuration.
+I would compare the **variables defined in the reusable module** with the **values passed from the environment configuration**.
 
 For example, if the module expects:
 
@@ -241,9 +396,7 @@ the environment configuration should provide:
 env_ocpus = "1"
 ```
 
-**Resolution**
-
-I provide the missing variable and run:
+I would provide the missing variable and run:
 
 ```
 terraform plan
@@ -251,20 +404,13 @@ terraform plan
 again.
 ```
 
-**Interview Explanation**
+### Q12. Terraform plan shows incorrect OCPUs, memory, or display name. What would you check?
 
-“If a module variable is missing, I compare the variables defined in the reusable module with the values passed from the environment. I provide the missing input and run the plan again.”
+**Answer:**
 
+I would first verify the **environment-specific values passed to the reusable module**.
 
-### 3. Incorrect Values Passed to the Module
-
-**Problem**
-
-The Terraform plan shows an unexpected Compute configuration, such as incorrect OCPUs, memory or display name.
-
-**What I Check**
-
-I verify the values passed from the environment configuration:
+For example:
 
 ```
 env_memory_in_gbs = "16"
@@ -272,237 +418,178 @@ env_memory_in_gbs = "16"
 env_ocpus         = "2"
 ```
 
-**Resolution**
+The common module may be correct, but incorrect input values from the environment can result in an incorrect Compute configuration.
 
-I correct the environment-specific values and run:
-
-```
-terraform plan
-
-again.
-```
-
-**Interview Explanation**
-
-“If the plan shows an unexpected configuration, I check the values passed from the environment to the reusable module. The module may be correct, but incorrect input values can result in an incorrect deployment.”
+I would correct the environment-specific values and run terraform plan again.
 
 
-### 4. Dev Works but Test or UAT Fails
+### Q13. Dev works but Test or UAT fails. How would you troubleshoot it?
 
-**Problem**
+**Answer:**
 
-The same reusable module works in one environment but fails in another environment.
+Since the same reusable module is already working in another environment, I would first compare the **environment-specific configuration**.
 
-**What I Check**
-
-I compare the environment-specific configuration:
-
-```
-•	Module source
-
-•	Compartment
-
-•	IAM permissions
-
-•	OCPUs
-
-•	Memory
-
-•	Network configuration
-
-•	Environment-specific variables
-```
-
-**Resolution**
+I would check:
 
 
-I correct the environment-specific configuration rather than immediately modifying the common module.
-
-**Interview Explanation**
-
-“If the same module works in Dev but fails in Test or UAT, I first compare the environment-specific inputs and permissions. Since the common 
-module is already working in another environment, I first investigate the environment-specific configuration.”
+**Module Source → Compartment → IAM Permissions → OCPUs → Memory → Network Configuration → Environment-Specific Variables**
 
 
-### 5. Terraform Wants to Recreate an Existing Instance
+I would correct the environment-specific configuration rather than immediately modifying the common module.
 
-**Problem**
 
-terraform plan shows that an existing Compute Instance will be destroyed and recreated.
 
-**What I Check**
+### Q14. Terraform wants to recreate an existing Compute Instance. What would you check?
 
-I review:
+**Answer:**
+
+I would not immediately run terraform apply.
+
+I would review:
 
 ```
-•	Which attribute has changed
-
-•	Terraform configuration
-
-•	Terraform state
-
-•	Actual OCI resource configuration
+Changed Attribute → Terraform Configuration → Terraform State → Actual OCI Resource Configuration
 ```
 
-I determine whether the replacement is expected.
+I would determine whether the replacement is expected.
 
-**Resolution**
-
-I do not run terraform apply until I understand why Terraform is proposing the replacement.
-
-**Interview Explanation**
-
-“If Terraform unexpectedly wants to recreate an existing resource, I first inspect the plan and identify which attribute is causing the replacement. I compare the configuration, state and actual resource before approving the change.”
+If it is unexpected, I would identify why Terraform is proposing the replacement before approving the change.
 
 
-### 6. Resource Exists in OCI but Terraform Does Not Manage It
+### Q15. A Compute Instance exists in OCI but Terraform does not manage it. What would you do?
 
-**Problem**
+**Answer:**
 
-A Compute Instance exists in OCI but does not appear in the current Terraform state.
-
-**What I Check**
+I would first check:
 
 ```
 terraform state list
 ```
 
-I determine whether the resource was:
+Then I would determine whether the resource was:
 
-```
-•	Created manually
 
-•	Created by another Terraform configuration
+**Created Manually → Created by Another Terraform Configuration → Created by Another Environment → Created Outside the Current Terraform State**
 
-•	Created by another environment
+I would identify the **resource ownership and Terraform state** before attempting to create or modify the resource.
 
-•	Created outside the current Terraform state
-```
+### Q16. terraform state list shows unexpected resources. What would you check?
 
-**Resolution**
+**Answer:**
 
-I first identify the resource ownership and state before attempting to create or modify it.
+I would verify:
 
-**Interview Explanation**
 
-“If the resource exists in OCI but is not managed by the current Terraform state, I first identify how it was created and which Terraform configuration owns it. I don't simply recreate the resource.”
+**Current Working Directory → Environment Configuration → State Configuration → Module References**
 
 
-### 7. Unexpected Resources in Terraform State
 
-**Problem**
+I would first understand why those resources are associated with the current state.
 
-terraform state list shows resources that are not expected in the current environment.
+I would **avoid modifying the Terraform state until I understand the reason** for the unexpected resources.
 
-**What I Check**
+### Q17. Terraform plan shows unexpected changes. What would you check?
 
-I verify:
+**Answer:**
 
-```
-•	Current working directory
+If terraform plan shows unexpected changes, I would **not approve or apply the plan immediately**. First, I would understand why Terraform is 
+proposing those changes.
 
-•	Environment configuration
+I would review:
 
-•	State configuration
 
-•	Module references
-```
+**Resource Being Changed → Attribute Being Changed → Replacement Requirement → Terraform Configuration → Terraform State → Actual OCI Resource**
 
-**Resolution**
 
-I identify why those resources are associated with the current state before making any state changes.
+I would compare the **Terraform configuration, current state, and actual OCI resource configuration** to identify what is causing the difference.
 
-**Interview Explanation**
+I would also determine whether Terraform is proposing a normal **update** or a **resource replacement**, because an unexpected replacement needs 
+to be investigated carefully before applying.
 
-“If unexpected resources appear in the Terraform state, I first verify that I am working with the correct environment and state. I avoid modifying the state until I understand the reason.”
 
+Once I understand the reason for the proposed change and confirm that it is expected, I would proceed with terraform apply.
+This approach helps prevent **unintended modifications or replacement of existing OCI resources**. 
 
-### 8. terraform plan Shows Unexpected Changes
 
-**Problem**
+### Q19. What happens if you change the common reusable module?
 
-Terraform plan shows modifications that were not expected.
+**Answer:**
 
-**What I Check**
+Because multiple environments use the same reusable module, a change in the common module can affect **multiple environments**.
 
-I review:
+Therefore, I would review the Terraform plan for each affected environment before applying the change.
 
-```
-•	Resource being changed
+For production, I would validate the impact particularly carefully before applying.
 
-•	Attribute being changed
 
-•	Whether replacement is required
+### Q20. If Dev is working but Prod is failing, what would you check?
 
-•	Terraform configuration
+**Answer:**
 
-•	Current Terraform state
+Since the same reusable module works in Dev, I would first compare the **Prod-specific configuration**.
 
-•	Actual OCI resource configuration
-```
+I would check:
 
-**Resolution**
+**Compartment → IAM Permissions → Network Configuration → Resource Requirements → Environment-Specific Inputs**
 
-I identify the reason for the difference before running apply.
+I would investigate the Prod-specific configuration before modifying the common module.
 
-**Interview Explanation**
+### Q21. You changed the Compute module and Prod suddenly shows changes in the plan. Why?
 
-“If Terraform plan shows an unexpected change, I don't approve it immediately. I review the affected resource and attribute and compare the configuration, state and actual infrastructure before proceeding.”
+**Answer:**
 
+Because Prod is consuming the **same reusable module**.
 
-### 9. Apply Fails After Successful Plan
+A change in the common module can affect every environment that uses that module.
 
-**Problem**
+I would review the Prod plan carefully, understand the proposed changes, and validate the impact before applying them.
 
-terraform plan succeeds but terraform apply fails while creating the Compute Instance.
 
-**What I Check**
 
+### Q22. What is your general troubleshooting flow for Terraform Modular Approach issues?
 
-I check the OCI error and verify:
+**Answer:**
 
-```
-•	IAM permissions
+I follow a structured, **layer-by-layer troubleshooting approach**:
 
-•	Compartment access
 
-•	Availability Domain
+**Identify Failure → Read Exact Error → Check Environment Configuration → Check Module Source → Check Variables → Check Terraform State → Check IAM/Resource Configuration → Correct Issue → Run Plan Again → Review → Apply → Verify Resource**
 
-•	Shape availability
 
-•	Image configuration
+First, I identify **where the failure is occurring** and read the exact error message. Then I determine whether the issue is related to the **common reusable module, environment-specific configuration, Terraform state, or OCI resource configuration**.
 
-•	Subnet configuration
+If the issue is environment-specific, I first correct the **environment configuration** rather than changing the common module unnecessarily. Once 
+the issue is corrected, I run terraform plan again and review the proposed changes before applying.
 
-•	Required network resources
-```
+Finally, after terraform apply, I verify the OCI resource and confirm that the deployment matches the expected configuration.
 
-**Resolution**
+The key point is: **I identify the root cause first and then make the minimum required change**, rather than unnecessarily modifying a common module that may be used by multiple environments. 
 
-I fix the specific OCI configuration or permission issue and then review the plan again before applying.
+### Q23. Why is modular Terraform better for multiple environments?
 
-**Interview Explanation**
+**Answer:**
 
-“A successful plan does not guarantee that the resource will be successfully created. If apply fails, I check the actual OCI provisioning error and verify permissions, compartment, shape, image and network configuration.”
+Modular Terraform avoids duplicating the same infrastructure code for every environment.
 
+I maintain the **common infrastructure configuration in one reusable module** and provide environment-specific inputs from Dev, Test, UAT, and 
+Prod.
 
-### 10. Change in Common Module Affects Multiple Environments
+This improves **code reuse, consistency, maintainability, and scalability**.
 
-**Problem**
 
-A change made to the reusable module causes changes to appear in multiple environment plans.
+### Q24. Explain your Terraform Modular Approach in interview?
 
-**What I Check**
+**Answer:**
 
-I verify whether the module change was intentional and review the plan for each affected environment.
+“In our environment, when we have similar infrastructure requirements across **Dev, Test, UAT, and Prod**, we use a modular Terraform approach.
+We maintain the common Compute configuration in a **reusable module** and keep environment-specific configurations separately. Each environment calls the same module and passes values such as **display name, OCPUs, memory, compartment, and other required parameters**.
 
-**Resolution**
+Before deployment, I run terraform init and then terraform plan to review the expected changes. Once the plan is validated, I run terraform apply 
+and verify the resource in OCI.
 
-I validate the impact in lower environments first and review the production plan carefully before applying the change.
+From a troubleshooting perspective, if one environment fails while another works, I first compare the **environment-specific inputs, permissions, 
+and resource config**uration instead of immediately changing the common module.”
 
-**Interview Explanation**
-
-“Because multiple environments consume the same reusable module, a common module change can affect multiple environments. Therefore, I review each environment's plan before applying the change, especially for production.”
 
 
 ## Safe Deployment Flow
@@ -523,11 +610,8 @@ terraform apply
 Verify OCI Resource
           ↓
 terraform state list
-```
 
-**For multiple environments:**
-
-```
+For multiple environments:
               Reusable Module
              /       |       \
            Dev      UAT      Prod
@@ -539,67 +623,5 @@ terraform state list
           Apply    Apply    Apply
 ```
 
-
-## Modular vs Non-Modular Approach
-
-
-**Area** | **Non-Modular** | **Modular**
--- | -- | --
-Code Reuse | Low | High
-Code Duplication | High | Minimal
-Maintenance | Difficult | Easier
-Scalability | Limited | Better
-Multiple Environments | Separate resource code | Reusable module + environment inputs
-
-
-
-## Interview Questions
-
-**Why do you use Terraform modules?**
-
-“We use modules to create reusable infrastructure components. Instead of maintaining the same Compute configuration separately for Dev, Test, UAT and Prod, we maintain a common module and pass environment-specific values. This reduces duplication and keeps the infrastructure configuration consistent.”
-
-**What is the difference between a module and an environment configuration?**
-
-“The module contains the reusable infrastructure logic, while the environment configuration provides the values required for that particular environment.”
-
-**If Dev is working but Prod is failing, what will you check?**
-
-“I first compare the environment-specific inputs, compartment, IAM permissions, network configuration and resource requirements. Since the same module works in Dev, I would first investigate the Prod-specific configuration rather than changing the common module.”
-
-**What happens if you change the reusable module?**
-
-“The change can affect every environment using that module. Therefore, I review the Terraform plan for each affected environment before applying the change.”
-
-**How do you verify whether Terraform manages a resource?**
-
-“I use terraform state list and check whether the resource is present in the current Terraform state.”
-
-**Why is modular Terraform better for multiple environments?**
-
-“It avoids duplicating the same infrastructure code. We maintain the common configuration in one reusable module and provide environment-specific inputs. This improves consistency, maintainability and scalability.”
-
-
-## Interview Scenario
-
-### Interviewer: You have the same Compute Instance requirement for Dev, Test, UAT and Prod. How would you design it in Terraform?
-
-“I would create a reusable Compute module containing the common resource configuration. Then I would have separate environment configurations for 
-Dev, Test, UAT and Prod. Each environment would call the same module but provide its own values such as display name, OCPUs, memory, compartment and other environment-specific parameters. This avoids code duplication and keeps the infrastructure consistent across environments.”
-
-### Interviewer: You changed the Compute module and suddenly Prod also shows changes in Terraform plan. Why?
-
-“Because Prod is consuming the same reusable module. A change in the common module can affect every environment using that module. I would review the Prod plan carefully to understand the impact and validate the change before applying it.”
-
-### Interviewer: Terraform says the module cannot be found. What will you do?
-
-“I will first check the module source path and directory structure. Then I will verify that I am running Terraform from the correct environment directory. After correcting the module path, I will run terraform init again and then validate with terraform plan.”
-
-## Interview-Ready Explanation
-
-“In our environment, when we have similar infrastructure requirements across Dev, Test, UAT and Prod, we use a modular Terraform approach. We maintain the common Compute configuration in a reusable module and keep environment-specific configurations separately. Each environment calls the same module and passes values such as display name, OCPUs, memory and other required parameters.
-
-Before deployment, I run terraform init and then terraform plan to review the expected changes. Once the plan is validated, I run terraform apply and verify the resource in OCI. I also use terraform state list to verify which resources are managed by the current Terraform state.
-
-From a troubleshooting perspective, if one environment fails while another works, I first compare the environment-specific inputs, permissions and resource configuration instead of immediately changing the common module. If a module change affects multiple environments, I review each environment's plan before applying the change, especially for production.”
+This approach keeps the infrastructure configuration **reusable and consistent while allowing each environment to provide its own values**.
 
