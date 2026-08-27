@@ -91,7 +91,7 @@ Port Reachable
 
 ### Scenario
 
-I need to verify whether a source server can connect to a target server on** TCP port 22.**
+I need to verify whether a source server can connect to a target server on **TCP port 22.**
 
 **Interview Answer**
 
