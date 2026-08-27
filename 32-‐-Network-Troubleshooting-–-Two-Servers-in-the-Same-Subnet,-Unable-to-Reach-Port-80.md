@@ -282,7 +282,7 @@ is allowed.
 
 ### Q7. What is the difference between Connection Timed Out and Connection Refused?
 
-**Answer:*
+**Answer:**
 
 **Connection Timed Out →** I primarily investigate the **network path, Security List/NSG, and firewall**.
 
