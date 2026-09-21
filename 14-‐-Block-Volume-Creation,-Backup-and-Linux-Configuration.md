@@ -737,18 +737,14 @@ on /dev/sdb, because device names can change.
 
 Field | Example | Meaning
 -- | -- | --
-1. Device | UUID=abcd-1234 | Identifies   which disk/filesystem should be mounted
-2. Mount   Point | /u01 | Directory   where the filesystem will be mounted
-3. Filesystem Type | xfs | Filesystem   type, such as xfs, ext4
-4. Mount   Options | defaults,_netdev | Defines how   the filesystem should be mounted
-5. Dump | 0 | Controls the   legacy dump backup utility
-6. fsck | 2 | Defines the   filesystem check order during boot
+1. Device / Filesystem | UUID=abcd-1234 | Identifies the filesystem or storage device to be mounted
+2. Mount Point | /u01 | Directory where the filesystem will be mounted
+3. Filesystem Type | xfs | Specifies the filesystem type, such as xfs or ext4
+4. Mount Options | defaults,_netdev | Defines how the filesystem should be mounted
+5. Dump | 0 | Controls whether the filesystem is considered by the legacy dump backup utility
+6. fsck Order | 2 | Defines the order in which filesystem checks are performed during boot
 
-
-
-
-
-________________________________________
+_________________________________
 
 ### Q13. Why is Availability Domain important when attaching a Block Volume?
 
