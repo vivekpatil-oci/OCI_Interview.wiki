@@ -1120,6 +1120,7 @@ I would use a Manual Backup when I need a specific point-in-time recovery point.
 For example, before a major production storage change, patching activity, or configuration change, I may create a manual backup after following 
 the organization's change and backup procedure.
 
+Before performing a significant production storage change, I follow the organization’s change-management process. I verify the existing backup and, if a specific recovery point is required, I take a manual Block Volume backup. I ensure the change has the required approvals and is performed during the approved maintenance window. After implementation, I validate the storage and application, and if the change fails, I follow the documented rollback plan. Finally, I update and close the change ticket with the implementation and validation details.
 ________________________________________
 
 ### Q35. What are Bronze, Silver, and Gold backup policies?
