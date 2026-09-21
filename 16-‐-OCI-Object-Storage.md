@@ -356,214 +356,529 @@ access, I can create a PAR with the required permission and expiry. For data lif
 
 ## 18. Interview Questions & Scenario 
 
-### Q1. What is Object Storage?
+
+### Q1. What is OCI Object Storage?
 
 **Answer:**
 
-Object Storage is a scalable OCI storage service used to store unstructured data such as files, backups, logs, images, and documents.
+OCI Object Storage is a scalable storage service used to store **unstructured data** such as application files, backups, logs, images, documents, 
+and other objects.
+
+The data is stored as **objects inside buckets**.
+
+________________________________________
 
 ### Q2. What is a Bucket?
 
 **Answer:**
 
-A Bucket is a logical container in Object Storage where objects are stored.
+A **Bucket** is a logical container in OCI Object Storage where objects are stored.
+
+A bucket also provides configuration options related to access, storage tier, lifecycle management, versioning, and retention.
+
+________________________________________
 
 ### Q3. What is an Object?
 
 **Answer:**
 
-An Object is the actual data or file stored inside an Object Storage bucket.
+An **Object** is the actual data stored inside an Object Storage bucket.
+
+For example:
+
+```
+Bucket
+   |
+   ├── application.log
+   ├── database_backup.bkp
+   └── report.pdf
+```
+
+Each of these files is stored as an object.
+
+________________________________________
 
 ### Q4. What are the main storage tiers in OCI Object Storage?
 
 **Answer:**
 
-The document covers **Standard, Infrequent Access, and Archive** tiers. The appropriate tier is selected based on how frequently the data is 
-accessed.
+OCI Object Storage provides:
+
+•	**Standard**
+
+•	**Infrequent Access**
+
+•	**Archive**
+
+I select the appropriate tier based on the **data access pattern, retention requirement, and retrieval requirement**.
+
+________________________________________
 
 ### Q5. What is the Standard storage tier?
 
 **Answer:**
 
-Standard is used for data that is accessed frequently, such as active application data and frequently accessed files.
+Standard is the **frequently accessed or hot storage tier**.
 
-### Q6. What is the Archive storage tier?
+I would use it for active application data, frequently accessed files, and data that needs immediate access.
 
-**Answer:**
+________________________________________
 
-Archive is used for data that is rarely accessed and needs to be retained for the long term, such as historical records, compliance data, and 
-long-term backups.
-
-### Q7. What is PAR?
+### Q6. What is the Infrequent Access storage tier?
 
 **Answer:**
 
-PAR stands for **Pre-Authenticated Request**. It provides access to a specific Object Storage resource without requiring the consumer to have OCI 
+Infrequent Access is intended for data that is accessed less frequently than Standard.
+
+It provides lower storage cost but has **minimum storage duration and retrieval-fee considerations**.
+
+I would use it when data is still expected to be available online but is accessed less frequently.
+
+________________________________________
+
+### Q7. What is the Archive storage tier?
+
+**Answer:**
+
+Archive is designed for **long-term retention of rarely accessed data**.
+
+For example:
+
+•	Historical records
+
+•	Compliance data
+
+•	Long-term backups
+
+Archive data is not immediately accessible; it must be **restored before it can be accessed**.
+
+________________________________________
+
+### Q8. What is PAR?
+
+**Answer:**
+
+PAR stands for **Pre-Authenticated Request**.
+
+It provides controlled access to an Object Storage **object, bucket, or objects matching a prefix** without requiring the consumer to have OCI 
 credentials.
 
-### Q8. Why would you use PAR?
+The access is provided through a generated URL.
+
+________________________________________
+
+### Q9. Why would you use PAR?
 
 **Answer:**
 
-I use PAR when temporary or controlled access to an Object Storage object or bucket is required without providing OCI credentials to the consumer.
+I would use PAR when I need to provide **temporary or controlled access** to Object Storage without giving OCI credentials to the external user.
 
-### Q9. What permissions can be configured with PAR?
+For example, if an external vendor needs to download a report for a limited period, I can create a PAR with the required access and expiration.
+________________________________________
 
-**Answer:**
-
-Depending on the requirement, a PAR can provide **Read, Write, or Read and Write** access.
-
-### Q10. What happens when a PAR expires?
+### Q10. What permissions can be configured with PAR?
 
 **Answer:**
 
-After the configured expiration time, the PAR can no longer be used to access the resource.
+Depending on the requirement, PAR can provide:
 
+•	**Read**
 
+•	**Write**
 
-### Q11. What is the basic structure of OCI Object Storage?
+•	**Read and Write**
+
+The PAR can target:
+
+•	A specific object
+
+•	All objects in a bucket
+
+•	Objects with a specific prefix
+
+Object listing can also be enabled where applicable.
+
+________________________________________
+
+### Q11. What happens when a PAR expires?
 
 **Answer:**
 
-The basic structure is **Object Storage → Bucket → Objects**. The bucket acts as the logical container, while the actual files are stored as 
-objects inside it.
+Once the configured expiration time is reached, the PAR can no longer be used.
 
-### Q12. What is the difference between an Object and a Bucket?
+The user would need a new PAR if access is still required.
+
+________________________________________
+
+### Q12. What is the basic structure of OCI Object Storage?
 
 **Answer:**
 
-A **Bucket** is the logical container, while an **Object** is the actual data or file stored inside that bucket.
+The basic structure is:
+
+```
+Object Storage
+      ↓
+    Bucket
+      ↓
+   Objects
+```
+
+The **bucket is the logical container**, while the **object is the actual data**.
+________________________________________
 
 ### Q13. How would you choose an Object Storage tier?
 
 **Answer:**
 
-I would select the tier based on the data access pattern. Frequently accessed data can use Standard, while rarely accessed long-term data can be 
-moved to Archive.
+I would consider:
+
+1.	How frequently the data is accessed.
+
+2.	Whether immediate access is required.
+
+3.	How long the data must be retained.
+
+4.	Retrieval requirements and associated costs.
+
+5.	Whether Lifecycle Management can automatically move the data to another tier.
+
+For example:
+
+**Frequently accessed → Standard**
+
+**Less frequently accessed but online → Infrequent Access**
+
+**Rarely accessed long-term data → Archive**
+
+________________________________________
 
 ### Q14. Can a PAR be created for both an Object and a Bucket?
 
 **Answer:**
 
-Yes. A PAR can be created for an individual Object or at the Bucket level.
+Yes.
+
+I can create a PAR for:
+
+•	A specific object
+
+•	All objects in a bucket
+
+•	Objects matching a specific prefix
+
+The access permissions depend on the requirement.
+
+________________________________________
 
 ### Q15. What is the difference between an Object PAR and a Bucket PAR?
 
 **Answer:**
 
-An **Object PAR** provides access to a specific object, while a **Bucket PAR** provides bucket-level access according to the permissions 
-configured in the PAR.
+An **Object PAR** provides access to a specific object.
+
+A **Bucket PAR** can provide access to objects within the bucket according to the configured permissions.
+
+I would choose the narrowest scope required by the business requirement.
+
+________________________________________
 
 ### Q16. What should you consider while creating a PAR?
 
 **Answer:**
 
-I would carefully configure the **target resource, access type, and expiration time** according to the requirement.
+Before creating a PAR, I would verify:
+
+•	**Target resource**
+
+•	**Required access type**
+
+•	**Expiration time**
+
+•	**Whether object listing is required**
+
+•	**Whether the access scope should be limited to a specific prefix**
+
+I would avoid giving broader access than required.
+
+________________________________________
 
 ### Q17. Why should a PAR URL be treated as sensitive?
 
 **Answer:**
 
-Anyone who has a valid PAR URL can use it according to the permissions configured in that PAR. Therefore, it should be treated as a sensitive 
-access URL.
+A PAR URL itself provides access to the resource according to its configured permissions.
 
+Therefore, I would treat the URL as **sensitive information**, avoid sharing it unnecessarily, and keep the expiration period as short as 
+practically required.
 
+________________________________________
 
 ### Q18. What is Lifecycle Management?
 
 **Answer:**
 
-Object Storage Lifecycle Management automatically manages objects based on configured rules, such as moving objects between storage tiers or 
-deleting them after a defined period.
+Object Storage Lifecycle Management automatically performs actions on objects based on configured rules.
+
+For example, I can configure a rule to:
+
+**Standard → Infrequent Access**
+
+or:
+
+**Standard/Infrequent Access → Archive**
+
+or configure automatic deletion when appropriate.
+
+________________________________________
 
 ### Q19. What is a Lifecycle Rule?
 
 **Answer:**
 
-A Lifecycle Rule defines an action that should be performed on objects based on conditions such as object age and, where applicable, object 
-prefix.
+A Lifecycle Rule defines **when and what action** should be performed on objects.
+
+The rule can use conditions such as:
+
+•	Object age
+
+•	Object prefix/filter
+
+and can perform actions such as tier transition or deletion.
+
+________________________________________
 
 ### Q20. What can Lifecycle Rules be used for?
 
 **Answer:**
 
-Lifecycle Rules can be used to **move objects between storage tiers** or **delete objects after a defined period**.
+Lifecycle Rules can be used to:
+
+•	Move objects to **Infrequent Access**
+
+•	Move objects to **Archive**
+
+•	Automatically **delete objects** after the required period
+
+This helps automate storage management and retention-related operations.
+
+________________________________________
 
 ### Q21. What is the difference between Lifecycle and Retention?
 
 **Answer:**
 
-Lifecycle manages what happens to objects as they age, such as moving them to another tier or deleting them. Retention protects objects from 
-deletion or modification for a defined retention period.
+**Lifecycle** controls what happens to objects as they age.
+
+For example:
+
+```
+Standard
+   ↓
+Infrequent Access
+   ↓
+Archive
+   ↓
+Delete
+```
+
+**Retention** protects objects from modification or deletion for a defined retention period.
+
+So:
+
+**Lifecycle = Object management**
+
+**Retention = Object protection**
+
+________________________________________
 
 ### Q22. What is a Retention Rule?
 
 **Answer:**
 
-A Retention Rule protects objects from deletion or modification for a defined retention period. It is useful when data must be retained for 
-compliance or business requirements.
+
+A **Retention Rule** protects objects from being updated, overwritten, or deleted for the configured retention period.
+
+It is useful for:
+
+•	Compliance
+
+•	Regulatory requirements
+
+•	Audit data
+
+•	Financial records
+
+•	Legal requirements
+
+Retention Rules are applied at the **bucket level**.
+
+________________________________________
 
 ### Q23. When would you use a Retention Rule instead of a Lifecycle Rule?
 
+
 **Answer:**
 
-I would use a **Retention Rule** when objects must be protected from deletion or modification for a defined period. I would use a **Lifecycle 
-Rule** when I need to automatically move or delete objects based on their lifecycle.
+If the requirement is:
 
+"These objects must not be deleted or modified for 7 years."
 
+I would use a **Retention Rule**.
+
+If the requirement is:
+
+"Move logs to Archive after 90 days."
+
+I would use a **Lifecycle Rule**.
+
+________________________________________
 
 ### Q24. A user cannot access an Object Storage object. How would you troubleshoot it?
 
 **Answer:**
 
-I would first verify that the object exists in the expected bucket. Then I would identify the access method being used, such as OCI authentication 
-or PAR, and verify the required permissions and bucket/object access configuration.
+I would troubleshoot it layer by layer.
 
-If a PAR is being used, I would also verify that it is still valid and has the required permission.
+First, I would verify that:
+
+1.	The **bucket exists**.
+
+2.	The **object exists**.
+
+3.	I identify the access method:
+
+o	IAM authentication
+
+o	PAR
+
+o	Public access, if applicable
+
+4.	I verify the required **IAM permissions**.
+
+5.	I verify the bucket/object access configuration.
+
+6.	If PAR is being used, I check:
+
+o	Target
+
+o	Permission
+
+o	Expiration
+
+o	URL
+
+I would also check whether the user's access or the PAR creator's permissions have changed.
+
+________________________________________
 
 ### Q25. A PAR URL is not working. What would you check?
 
 **Answer:**
 
-I would verify that the PAR has not expired, the correct object or bucket was selected, the required permission was configured, and the PAR URL is 
-complete and correct.
+I would check:
+
+1.	Whether the PAR has **expired**.
+
+2.	Whether the PAR target is correct.
+
+3.	Whether the required permission was configured.
+
+4.	Whether the URL is complete.
+
+5.	Whether the PAR still exists.
+
+6.	Whether the PAR creator still has the required permissions.
+
+A PAR can stop working if its creator loses the required permissions or is deleted.
+
+________________________________________
+
 
 ### Q26. A user cannot upload an object using a PAR. What would you check?
 
 **Answer:**
 
-I would verify that the PAR provides the required **Write** permission. If OCI authentication is being used instead, I would verify the relevant 
-IAM policy and permissions.
+I would verify that the PAR has **Write** permission.
+
+I would also verify that the PAR scope allows the target object or prefix.
+
+If OCI authentication is being used instead of PAR, I would check the relevant **IAM policy and object permissions**.
+
+For a PAR creator, the appropriate permissions for creating/overwriting objects are also required.
+
+________________________________________
 
 ### Q27. An object was unexpectedly moved to Archive. How would you troubleshoot it?
 
 **Answer:**
 
-I would check the object's current storage tier and review the configured Lifecycle Policy Rule. I would verify the object's age, prefix or filter 
-conditions, and configured action to determine why the object matched the rule.
+I would check:
+
+1.	Current object storage tier.
+
+2.	Lifecycle Policy.
+
+3.	Lifecycle Rule status.
+
+4.	Object age.
+
+5.	Object prefix/filter conditions.
+
+6.	Configured transition action.
+
+This would help me determine which Lifecycle Rule caused the transition.
+
+________________________________________
 
 ### Q28. An object was automatically deleted. What would you check?
 
 **Answer:**
 
-I would review the configured Lifecycle Policy Rules and verify whether an automatic deletion action was configured. I would also check the 
-object's age and whether it matched the rule conditions.
+I would check the configured **Lifecycle Policy**.
+
+I would verify:
+
+•	Whether a DELETE action exists.
+
+•	Object age.
+
+•	Prefix/filter conditions.
+
+•	Whether the rule is enabled.
+
+•	Whether object versioning is involved.
+
+I would also check whether the object is protected by a Retention Rule.
+
+Lifecycle policies require appropriate Object Storage service permissions to archive/delete objects on the customer's behalf.
+
+________________________________________
 
 ### Q29. An object cannot be deleted. What would you check?
 
 **Answer:**
 
-I would check whether a Retention Rule is protecting the object. If the object is within an active retention period, deletion may not be allowed 
-until the retention requirement is satisfied.
+I would first check whether a **Retention Rule** is active on the bucket.
+
+If the object is still within its retention period, deletion or modification may not be allowed.
+
+I would also check whether the retention rule is locked.
+
+________________________________________
 
 ### Q30. Would you use PAR for permanent application access?
 
 **Answer:**
 
-I would first evaluate the requirement. For long-term application access, I would normally prefer an appropriate OCI authentication and IAM-based 
-authorization mechanism rather than relying on a temporary PAR.
+I would first evaluate the requirement.
 
+For long-term application-to-Object-Storage access, I would normally prefer an appropriate **IAM-based authentication mechanism**, such as a 
+dynamic group or other supported identity mechanism, rather than sharing a PAR URL as a permanent credential.
 
+PAR is better suited to **controlled, time-bound access**.
+
+________________________________________
 
 ### Q31. Scenario: Temporary External File Sharing
 
@@ -574,11 +889,25 @@ would you implement this?
 
 **Answer:**
 
-I would use a **Pre-Authenticated Request**. I would create a PAR for the required object, configure the required access permission, and set an 
-appropriate expiration time. I would then provide the generated PAR URL to the external team.
+I would use a **Pre-Authenticated Request**.
 
-Because the PAR itself provides access according to its configured permissions, I would keep the expiration period as short as practically 
-required.
+My approach would be:
+
+1.	Identify the required object.
+
+2.	Create a PAR with the required access type.
+
+3.	Configure an appropriate expiration time.
+
+4.	Verify the PAR.
+
+5.	Share the generated URL securely with the external team.
+
+6.	After the requirement is completed, I can revoke the PAR if necessary.
+
+I would avoid creating a broader bucket-level PAR when an object-level PAR is sufficient.
+
+________________________________________
 
 ### Q32. Scenario: PAR Access Failure
 
@@ -588,8 +917,28 @@ An external user reports that a previously working PAR URL is no longer working.
 
 **Answer:**
 
-I would first check whether the PAR has expired. If it has not expired, I would verify the target object or bucket, configured permissions, and 
-whether the URL is complete and correct. If the PAR is invalid or expired, I would create a new PAR with the required configuration.
+I would check the issue in this order:
+
+
+```
+PAR exists?
+     ↓
+Expired?
+     ↓
+Correct target?
+     ↓
+Correct permission?
+     ↓
+URL complete?
+     ↓
+PAR creator still has required permissions?
+```
+
+If the PAR has expired, I would create a new PAR with the required configuration.
+
+If the creator's permissions changed or the creator was deleted, I would also address that issue because it can invalidate the PAR.
+
+________________________________________
 
 ### Q33. Scenario: Application Logs Should Move to Archive
 
@@ -599,19 +948,55 @@ Application logs are frequently accessed initially but rarely accessed after a c
 
 **Answer:**
 
-I would configure an Object Storage Lifecycle Rule to keep the objects in the appropriate active storage tier initially and move them to 
-**Archive** after the defined period.
+I would use **Object Storage Lifecycle Management**.
+
+For example:
+
+
+```
+Application Logs
+       ↓
+Standard
+       ↓
+After defined period
+       ↓
+Archive
+```
+
+I would configure the Lifecycle Rule based on the organization's retention and access requirements.
+
+Before implementing it in production, I would verify the rule scope and ensure the required Object Storage service permissions are configured.
+
+________________________________________
 
 ### Q34. Scenario: Automatic Deletion of Temporary Files
 
 **Question:**
 
-Temporary application files should be automatically deleted after a defined retention period. How would you implement this?
+Temporary application files should be automatically deleted after a defined period. How would you implement this?
 
 **Answer:**
 
-I would configure an Object Storage Lifecycle Rule with an automatic deletion action and the required number of days. The rule would then delete 
-objects that match the configured conditions after the defined period.
+I would configure an **Object Storage Lifecycle Rule** with a DELETE action.
+
+For example:
+
+
+```
+Temporary Files
+       ↓
+Lifecycle Rule
+       ↓
+Defined number of days
+       ↓
+Automatic deletion
+```
+
+I would ensure the rule targets only the intended objects, for example by using an appropriate prefix/filter.
+
+
+I would test the rule carefully before applying it to production data.
+________________________________________
 
 ### Q35. Scenario: Compliance Data Must Not Be Deleted
 
@@ -622,8 +1007,23 @@ use?
 
 **Answer:**
 
-I would use a **Retention Rule** and configure the required retention duration. This protects the objects according to the configured retention 
-requirement.
+I would use a **Retention Rule**.
+
+For example:
+
+
+```
+Compliance Data
+       ↓
+Retention Rule
+       ↓
+7 Years
+       ↓
+Protected from modification/deletion
+```
+
+I would configure the retention requirement according to the organization's compliance policy.
+________________________________________
 
 ### Q36. Scenario: Same Bucket, Different Data Requirements
 
@@ -633,135 +1033,263 @@ A bucket contains active application data, historical records, and long-term bac
 
 **Answer:**
 
-I would select storage tiers based on the access pattern and use Lifecycle Rules to automatically transition objects when they become less 
-frequently accessed. For data that must be protected for a defined period, I would also consider Retention Rules.
+I would first classify the objects based on their access pattern and retention requirement.
+
+For example:
 
 
+```
+Active Data
+     ↓
+Standard
+```
+
+
+```
+Less Frequently Accessed
+     ↓
+Infrequent Access
+```
+
+```
+
+Long-Term / Rarely Accessed
+     ↓
+Archive
+````
+
+I could then use **Lifecycle Management** to automate appropriate tier transitions.
+
+For compliance-sensitive data, I would additionally consider **Retention Rules**.
+________________________________________
 
 ### Q37. Can I use PAR without giving OCI credentials?
 
 **Answer:**
 
-Yes. One of the main use cases of PAR is to provide access without requiring the consumer to have OCI credentials.
+Yes.
+
+One of the main purposes of PAR is to provide access to a bucket or object **without requiring the consumer to have OCI credentials**.
+
+The consumer uses the generated PAR URL instead.
+
+________________________________________
 
 ### Q38. Is PAR permanent?
 
 **Answer:**
 
-No. A PAR has an expiration time and becomes unusable after it expires.
+No.
+
+A PAR has an **expiration time**.
+
+Once it expires, the URL can no longer be used.
+
+I can also delete/revoke the PAR before its expiration if the access is no longer required.
+
+________________________________________
 
 ### Q39. What would you use if data needs to be automatically moved to Archive?
 
 **Answer:**
 
-I would configure an **Object Storage Lifecycle Management Rule**.
+I would use an **Object Storage Lifecycle Management Rule** with the **Archive** action.
 
+For example:
+
+```
+Standard
+   ↓
+Lifecycle Rule
+   ↓
+After 90 days
+   ↓
+Archive
+```
+
+The exact number of days would depend on the business requirement.
+________________________________________
 ### Q40. What would you use if data must not be deleted for a specific period?
 
 **Answer:**
 
 I would use a **Retention Rule**.
 
+For example:
+
+"Compliance files must not be modified or deleted for 7 years."
+
+I would configure the bucket's Retention Rule according to that requirement.
+
+________________________________________
+
 ### Q41. Can Lifecycle and Retention be used together?
 
 **Answer:**
 
-Yes. They serve different purposes. Lifecycle manages object transitions or deletion, while Retention protects objects for the required retention 
-period.
+Yes.
+
+They serve different purposes.
+
+**Lifecycle** manages object transitions or deletion.
+
+**Retention** protects objects from modification or deletion during the retention period.
+
+So I can use both when the business requirement needs **automated lifecycle management plus data protection**.
+
+However, I would verify the interaction of the specific rules before applying them to production data.
+
+________________________________________
 
 ### Q42. What is your general troubleshooting approach for Object Storage access?
 
 **Answer:**
 
-I first verify that the object exists in the expected bucket and identify the access method being used. Then I verify the required authentication, 
-IAM permissions, PAR configuration, and bucket/object access configuration.
+Object Storage access troubleshooting means identifying **where the access failure is occurring** and then validating the relevant configuration.
 
-If a PAR is involved, I specifically verify its **target, permission, expiration, and URL**.
+The main areas are:
+
+•	**Bucket** – Verify that the bucket exists and the request is targeting the correct bucket. 
+
+•	**Object** – Verify that the required object exists and the object name/path is correct. 
+
+•	**Access Method** – Identify whether access is through **OCI IAM authentication** or a **Pre-Authenticated Request (PAR)**. 
+
+•	**Authorization** – Verify that the user, group, or PAR has the required access permission. 
+
+•	**Bucket/Object Configuration** – Check relevant bucket and object-level settings that may affect access. 
+
+•	**Lifecycle / Retention** – If applicable, verify whether lifecycle rules or retention rules are affecting the object's availability or 
+modification/deletion. 
+
+For **PAR-based access**, the important concepts are:
+
+•	**Target** – Which object or bucket the PAR provides access to. 
+
+•	**Permission** – Whether the PAR allows **Read, Write, or Read/Write** access. 
+
+•	**Expiration** – Whether the PAR is still valid. 
+
+•	**PAR URL** – Whether the URL is correct and complete. 
+
+•	**PAR Creator** – Whether the principal that created the PAR still has the required permissions. 
+
+For **IAM-based access**, access depends on the **user's group membership and applicable IAM policies**. The IAM policy determines what actions 
+the user or group is authorized to perform on the Object Storage resources.
+
+**In simple terms:**
+
+**Object Storage troubleshooting is mainly about verifying the resource, access method, authentication, authorization, and any configuration that 
+can affect access.**
+
+
+
+________________________________________
 
 ### Q43. What is the most important difference between PAR, Lifecycle, and Retention?
 
 **Answer:**
 
-**PAR** provides controlled temporary access.
+**PAR →** Provides controlled access to Object Storage without requiring the consumer's OCI credentials.
 
-**Lifecycle** manages object movement between tiers or automatic deletion.
+**Lifecycle →** Automatically manages object tier transitions or deletion.
 
-**Retention** protects objects from deletion or modification for a defined retention period.
+**Retention →** Protects objects from modification or deletion for a defined retention period.
+
+**Easy way to remember:**
+
+PAR        → ACCESS
+
+Lifecycle  → MANAGE
+
+Retention  → PROTECT
+
+________________________________________
 
 ### Q44. Explain OCI Object Storage in a production interview.
 
 **Answer:**
 
-I use OCI Object Storage to store unstructured data such as application files, logs, backups, and documents. I organize the data using buckets and 
-select the appropriate storage tier based on the access pattern.
+"I use OCI Object Storage to store unstructured data such as application files, logs, backups, and documents. I organize the data using buckets 
+and select the appropriate storage tier based on the access pattern and retention requirements. For temporary external access, I can use PAR with 
+the required permissions and expiration. For automated storage management, I use Lifecycle Rules to transition or delete objects based on defined 
+conditions. For compliance data that must not be modified or deleted for a defined period, I use Retention Rules. In production, I also 
+troubleshoot Object Storage access by checking the bucket, object, authentication method, IAM permissions, PAR configuration, and relevant lifecycle or retention settings."
+________________________________________
+### Quick Revision
 
-For temporary external access, I can use PAR with the required permissions and expiration. For data management, I use Lifecycle Rules for 
-automatic tier movement or deletion and Retention Rules when objects need protection for a defined period.
 
-
-## 19. Quick Revision
 
 **Object Storage**
 
-Bucket → Object
+```
+Object Storage
+      ↓
+    Bucket
+      ↓
+   Object
+```
 
 **Access**
 
 IAM Authentication
 
-        OR
+       OR
 
-Pre-Authenticated Request
+Pre-Authenticated Request (PAR)
 
 **PAR**
 
+
+```
 Target
-
-  +
-
+   ↓
 Permission
-
-  +
-
+   ↓
 Expiration
+   ↓
+Secure URL
+```
 
 **Lifecycle**
 
+
+```
 Object
-
-  ↓
-
-Storage Tier Transition
-
-  ↓
-
-Deletion
+   ↓
+Lifecycle Rule
+   ↓
+Tier Transition
+   ↓
+Archive / Infrequent Access
+   ↓
+Delete (if configured)
+```
 
 **Retention**
 
+
+```
 Object
-
-  ↓
-
+   ↓
+Retention Rule
+   ↓
 Retention Period
-
-  ↓
-
-Protected from Deletion / Modification
+   ↓
+Protected from Modification / Deletion
+```
 
 **Most Important Interview Difference**
 
+PAR        → ACCESS
 
+Lifecycle  → MANAGE
 
-**PAR →** Provides controlled temporary access
-
-**Lifecycle →** Manages object movement/deletion
-
-**Retention →** Protects objects for a defined retention period
+Retention  → PROTECT
 
 **One-Line Revision**
 
-I use Object Storage for unstructured data, buckets to organize objects, PAR for controlled temporary access, Lifecycle Policies for automatic 
-object transitions or deletion, and Retention Rules when objects need protection for a defined period.
+"I use OCI Object Storage for unstructured data, buckets to organize objects, PAR for controlled external access, Lifecycle Management for 
+automated tier transition or deletion, and Retention Rules when objects must be protected from modification or deletion for a defined period."
 
 
